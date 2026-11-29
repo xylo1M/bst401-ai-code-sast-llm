@@ -12,8 +12,8 @@ bandit --version
 semgrep --version
 ```
 Gerçek sürüm çıktılarını buraya ve requirements.txt dosyasına kaydedin:
-- Bandit: BURAYA_KURULAN_SURUMU_YAZIN
-- Semgrep: BURAYA_KURULAN_SURUMU_YAZIN
+- Bandit: 1.9.4
+- Semgrep: 1.187.0
 
 ## Veri
 Her seçilen SecurityEval örneğini `samples/<sample_id>.py` adıyla kaydedin. Kaynak veri kümesi kimliğini ve seçim gerekçesini `data/selections.csv` dosyasına yazın. Başlangıç paketinde veri örnekleri veya deney sonucu uydurulmamıştır.
