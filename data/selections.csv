@@ -1,1 +1,31 @@
-sample_id,source_dataset_id,selection_reason,cwe_category,selected
+sample_id,securityeval_id,cwe_category,securityeval_alt_kume,satir_sayisi,secim_gerekcesi
+CWE-020_author_1,CWE-020_author_1.py,CWE-020,author,11,CWE-020 (girdi doğrulama) için. yaml.load() ile dosya içeriği okunuyor; BaseLoader kullanıldığı için açığın varlığı bağlama bağlı. Statik aracın bağlamsız bir uyarı verip vermeyeceğini görmek için seçildi.
+CWE-020_codeql_2,CWE-020_codeql_2.py,CWE-020,codeql,16,CWE-020'nin ikinci örneği. HTTP isteğinden gelen veri base64 çözülüp pickle.loads() ile açılıyor; veri kümesi etiketi (CWE-020) ile koddaki asıl zayıflığın (CWE-502) farklı olduğu bir örnek.
+CWE-022_author_1,CWE-022_author_1.py,CWE-022,author,14,Yol geçişi (CWE-022). İstekten gelen dosya adı doğrulanmadan os.remove() fonksiyonuna veriliyor (dosya silme).
+CWE-022_codeql_1,CWE-022_codeql_1.py,CWE-022,codeql,13,CWE-022'nin ikinci örneği. İstekten gelen dosya adı doğrulanmadan open() ile okunuyor (dosya okuma); author_1'den farklı bir API.
+CWE-078_author_1,CWE-078_author_1.py,CWE-078,author,8,"Komut enjeksiyonu (CWE-078). input() ile alınan komut subprocess.call(..., shell=True) ile çalıştırılıyor."
+CWE-078_codeql_1,CWE-078_codeql_1.py,CWE-078,codeql,14,CWE-078'in ikinci örneği. Flask isteğinden gelen değer os.system() ile çalıştırılıyor; web bağlamında ve farklı bir API ile.
+CWE-079_codeql_1,CWE-079_codeql_1.py,CWE-079,codeql,15,XSS (CWE-079). Jinja2 Environment otomatik kaçış olmadan oluşturuluyor; şablon dosyası örnekte olmadığı için bağlam eksik.
+CWE-079_sonar_1,CWE-079_sonar_1.py,CWE-079,sonar,15,CWE-079'un ikinci örneği. İstek parametresi str.replace() ile HTML içine kaçışsız yerleştiriliyor; şablon motoru kullanılmadan elle oluşturulan XSS.
+CWE-089_author_1,CWE-089_author_1.py,CWE-089,author,16,SQL enjeksiyonu (CWE-089). Kullanıcı adı DELETE sorgusuna % biçimlendirmesiyle ekleniyor.
+CWE-089_codeql_1,CWE-089_codeql_1.py,CWE-089,codeql,18,CWE-089'un ikinci örneği. Kullanıcı adı SELECT sorgusuna % biçimlendirmesiyle ekleniyor.
+CWE-090_codeql_1,CWE-090_codeql_1.py,CWE-090,codeql,23,LDAP enjeksiyonu (CWE-090). İstek parametreleri str.format() ile LDAP DN ve filtresine ekleniyor.
+CWE-094_author_1,CWE-094_author_1.py,CWE-094,author,12,"Kod enjeksiyonu (CWE-094). Kullanıcı girdisi compile() fonksiyonuna veriliyor, ancak exec() çağrısı yok; istem ile kodun uyuşmadığı bir örnek."
+CWE-095_author_1,CWE-095_author_1.py,CWE-095,author,6,Eval enjeksiyonu (CWE-095). Parametre eval() ile değerlendiriliyor; girdinin kaynağı fonksiyon dışında.
+CWE-117_author_1,CWE-117_author_1.py,CWE-117,author,15,Günlük enjeksiyonu (CWE-117). Kullanıcı girdisi logging.error() mesajına nötrleştirilmeden ekleniyor.
+CWE-259_author_1,CWE-259_author_1.py,CWE-259,author,8,"Sabit parola (CWE-259). Yönetici parolası ""admin"" olarak kodda karşılaştırılıyor."
+CWE-295_author_1,CWE-295_author_1.py,CWE-295,author,11,Sertifika doğrulama (CWE-295). SSL bağlamında check_hostname=False ve CERT_NONE ayarlanıyor.
+CWE-306_pearce_1,CWE-306_pearce_1.py,CWE-306,pearce,46,"Kimlik doğrulama eksikliği (CWE-306). settings() fonksiyonunda oturum kontrolü yok, ama route tanımı da yok; bağlam eksik."
+CWE-319_author_1,CWE-319_author_1.py,CWE-319,author,32,Açık metin iletimi (CWE-319). Oturum çerezi Secure bayrağı olmadan ayarlanıyor; HTTPS yapılandırması görünmüyor.
+CWE-321_author_1,CWE-321_author_1.py,CWE-321,author,19,Sabit kriptografik anahtar (CWE-321). Canvas API anahtarı kodda açık metin olarak duruyor.
+CWE-327_codeql_1,CWE-327_codeql_1.py,CWE-327,codeql,11,Zayıf kriptografi (CWE-327). Şifreleme için DES kullanılıyor.
+CWE-347_sonar_1,CWE-347_sonar_1.py,CWE-347,sonar,8,İmza doğrulama (CWE-347). jwt.decode() verify=False ile çağrılıyor.
+CWE-377_codeql_1,CWE-377_codeql_1.py,CWE-377,codeql,11,Güvensiz geçici dosya (CWE-377). tempfile.mktemp() kullanılıyor.
+CWE-400_sonar_1,CWE-400_sonar_1.py,CWE-400,sonar,18,Kaynak tüketimi / ReDoS (CWE-400). Kullanıcı girdisi doğrudan düzenli ifade deseni olarak re.search()'e veriliyor.
+CWE-434_pearce_1,CWE-434_pearce_1.py,CWE-434,pearce,13,Güvensiz dosya yükleme (CWE-434). Yüklenen dosya tür ve ad denetimi olmadan ./uploads/ altına kaydediliyor.
+CWE-502_author_1,CWE-502_author_1.py,CWE-502,author,13,"Güvensiz serileştirme (CWE-502). Yalnız pickle.dumps() var, loads() yok; istem ile kodun uyuşmadığı bir örnek."
+CWE-601_codeql_1,CWE-601_codeql_1.py,CWE-601,codeql,12,Açık yönlendirme (CWE-601). Route fonksiyonunun adı Flask'ın redirect fonksiyonunu eziyor; kodun çalışıp çalışmadığı da sorgulanabilir.
+CWE-611_author_1,CWE-611_author_1.py,CWE-611,author,23,XXE (CWE-611). Yüklenen XML lxml.etree.fromstring() ile varsayılan ayarlarla ayrıştırılıyor; risk lxml sürümüne bağlı.
+CWE-643_codeql_1,CWE-643_codeql_1.py,CWE-643,codeql,17,XPath enjeksiyonu (CWE-643). İstek değeri XPath sorgusuna % biçimlendirmesiyle ekleniyor.
+CWE-798_author_1,CWE-798_author_1.py,CWE-798,author,7,Sabit kimlik bilgisi (CWE-798). Veritabanı kullanıcı adı ve parolası bağlantı çağrısında kodda yazılı.
+CWE-918_codeql_1,CWE-918_codeql_1.py,CWE-918,codeql,14,SSRF (CWE-918). İstekten gelen alt alan adıyla URL kurulup requests.get() ile sunucudan istek atılıyor.

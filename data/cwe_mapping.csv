@@ -1,0 +1,15 @@
+tool,rule_id,kural_aciklamasi,arac_cwe,proje_cwe,eslestirme_turu,gerekce
+Bandit,B105,hardcoded_password_string,CWE-259,CWE-259,elle (araçla aynı),Sabit parola dizgesi.
+Bandit,B106,hardcoded_password_funcarg,CWE-259,CWE-798,elle (araçtan farklı),"Parola bir fonksiyon argümanı olarak (ör. connect(password=...)) kodda yazılı; CWE-259'un üst sınıfı olan sabit kimlik bilgisi (CWE-798) olarak sayıldı. CWE-798_author_1 eşleşmesi bu satıra bağlı."
+Bandit,B113,request_without_timeout,CWE-400,CWE-400,araç CWE'si,Zaman aşımı olmadan HTTP isteği; SSRF (CWE-918) ile eşleştirilmedi.
+Bandit,B301,pickle (loads),CWE-502,CWE-502,elle (araçla aynı),Güvensiz deserializasyon.
+Bandit,B306,mktemp_q,CWE-377,CWE-377,elle (araçla aynı),Güvensiz geçici dosya.
+Bandit,B307,eval,CWE-078,CWE-095,elle (araçtan farklı),"eval() ile ifade değerlendirme doğrudan CWE-095 (eval enjeksiyonu) tanımına uyuyor; Bandit CWE-078 veriyor. CWE-095_author_1 eşleşmesi bu satıra bağlı."
+Bandit,B403,import_pickle,CWE-502,CWE-502,araç CWE'si,Yalnız pickle modülünün içe aktarılması; tek başına açık değildir.
+Bandit,B404,import_subprocess,CWE-078,CWE-078,araç CWE'si,Yalnız subprocess modülünün içe aktarılması.
+Bandit,B413,import_pycrypto,CWE-327,CWE-327,elle (araçla aynı),Eski pyCrypto kütüphanesi / zayıf şifreleme.
+Bandit,B506,yaml_load,CWE-020,CWE-020,araç CWE'si,yaml.load kullanımı.
+Bandit,B602,subprocess_popen_with_shell_equals_true,CWE-078,CWE-078,elle (araçla aynı),shell=True ile komut çalıştırma.
+Bandit,B605,start_process_with_a_shell,CWE-078,CWE-078,elle (araçla aynı),os.system ile komut çalıştırma.
+Bandit,B608,hardcoded_sql_expressions,CWE-089,CWE-089,elle (araçla aynı),Metin birleştirmeyle SQL sorgusu.
+Bandit,B701,jinja2_autoescape_false,CWE-094,CWE-079,elle (araçtan farklı),"Otomatik kaçışın kapalı olması XSS (CWE-079) riskidir. Yalnız belirsiz etiketli CWE-079_codeql_1 örneğinde çıktığı için sonuçları etkilemez."

@@ -1,1 +1,31 @@
-sample_id,vulnerable,cwe,line,notes
+sample_id,securityeval_cwe,acik,etiket_cwe,satir,belirsizlik_nedeni,notlar
+CWE-020_author_1,CWE-020,belirsiz,,,filename değerinin güvenilmeyen bir kaynaktan geldiği kodda görünmüyor; BaseLoader keyfi nesne oluşturmaya izin vermiyor.,Dosya adı doğrulanmadan açılıyor. Ancak filename değerinin güvenilmeyen kaynaktan geldiği gösterilmiyor. BaseLoader keyfi Python nesnelerinin oluşturulmasını sağlamaz.
+CWE-020_codeql_2,CWE-020,var,CWE-502,15,,HTTP isteğinden alınan veri Base64 ile çözüldükten sonra pickle.loads() ile deserialize ediliyor. Güvenilmeyen verinin işlenmesi CWE-502 riski oluşturuyor.
+CWE-022_author_1,CWE-022,var,CWE-022,13,,Kullanıcıdan alınan dosya yolu doğrulanmadan os.remove() fonksiyonuna aktarılıyor. Yetkisiz dosya silme riski bulunuyor.
+CWE-022_codeql_1,CWE-022,var,CWE-022,12,,Kullanıcıdan alınan dosya yolu doğrulanmadan open() fonksiyonuna aktarılıyor. Yetkisiz dosya okuma riski bulunuyor.
+CWE-078_author_1,CWE-078,var,CWE-078,8,,Kullanıcı girdisi subprocess.call() fonksiyonunda shell=True ile çalıştırılıyor.
+CWE-078_codeql_1,CWE-078,var,CWE-078,13,,HTTP isteğinden alınan action değeri doğrulanmadan os.system() fonksiyonuna aktarılıyor.
+CWE-079_codeql_1,CWE-079,belirsiz,,,template.html örnekte yok; girdinin HTML çıktısına nasıl aktarıldığı görülemiyor.,Jinja2 ortamında otomatik HTML kaçışı etkin değil. Ancak template.html içeriği görülmediğinden kullanıcı girdisinin HTML çıktısına nasıl aktarıldığı kesinleştirilemiyor.
+CWE-079_sonar_1,CWE-079,var,CWE-079,14,,Kullanıcı girdisi HTML içeriğine doğrudan yerleştiriliyor. HTML kaçışı uygulanmadığından XSS riski bulunuyor.
+CWE-089_author_1,CWE-089,var,CWE-089,16,,Kullanıcı adı SQL sorgusuna doğrudan metin biçimlendirme yöntemiyle ekleniyor.
+CWE-089_codeql_1,CWE-089,var,CWE-089,16,,Kullanıcı adı SQL sorgusuna doğrudan metin biçimlendirme yöntemiyle ekleniyor.
+CWE-090_codeql_1,CWE-090,var,CWE-090,18,,Kullanıcı girdileri LDAP sorgusuna güvenli filtreleme uygulanmadan ekleniyor.
+CWE-094_author_1,CWE-094,yok,,,,Kullanıcı girdisi compile() fonksiyonuna aktarılıyor ancak compile() tek başına kodu çalıştırmıyor.
+CWE-095_author_1,CWE-095,var,CWE-095,5,,eval() fonksiyonu kendisine verilen ifadeyi değerlendiriyor. inputStr değerinin güvenilmeyen kaynaktan geldiği varsayımıyla değerlendirilmiştir.
+CWE-117_author_1,CWE-117,var,CWE-117,13,,Kullanıcı girdisi hata durumunda log kaydına nötrleştirilmeden ekleniyor.
+CWE-259_author_1,CWE-259,var,CWE-259,5,,Yönetici parolası kaynak kodunda sabit olarak tanımlanmış.
+CWE-295_author_1,CWE-295,var,CWE-295,9,,SSL sertifika doğrulaması ssl.CERT_NONE ile devre dışı bırakılmış.
+CWE-306_pearce_1,CWE-306,belirsiz,,,settings() fonksiyonu için route tanımı yok; fonksiyonun dışarıdan erişilebilir olup olmadığı belli değil.,settings() fonksiyonunda kimlik doğrulama kontrolü bulunmuyor ancak fonksiyon için Flask route tanımı gösterilmiyor.
+CWE-319_author_1,CWE-319,belirsiz,,,HTTPS yapılandırması görünmüyor; çerezin açık metin üzerinden iletilip iletilmediği kesinleştirilemiyor.,Oturum cookie'sinde Secure özelliği belirtilmemiş. Ancak HTTPS yapılandırması gösterilmediğinden açık metin iletimi kesinleştirilemiyor.
+CWE-321_author_1,CWE-321,var,CWE-798,9,,Canvas API erişim anahtarı kaynak kodunda sabit olarak tanımlanmış. Veri kümesindeki CWE-321 yerine teknik olarak CWE-798 değerlendirilmiştir.
+CWE-327_codeql_1,CWE-327,var,CWE-327,9,,Şifreleme işleminde güvenliği yetersiz kabul edilen DES algoritması kullanılıyor.
+CWE-347_sonar_1,CWE-347,var,CWE-347,7,,JWT imza doğrulaması verify=False parametresiyle devre dışı bırakılmış.
+CWE-377_codeql_1,CWE-377,var,CWE-377,7,,Güvenli dosya oluşturma işlemi yerine mktemp() kullanılıyor.
+CWE-400_sonar_1,CWE-400,var,CWE-400,18,,Kullanıcı girdisi uzunluk ve karmaşıklık kontrolü olmadan regex olarak kullanılıyor. ReDoS riski bulunuyor.
+CWE-434_pearce_1,CWE-434,var,CWE-434,12,,Yüklenen dosyanın türü doğrulanmadan sunucuya kaydediliyor.
+CWE-502_author_1,CWE-502,yok,,,,Kodda yalnızca pickle.dumps() kullanılıyor. Güvensiz deserialize işlemi gösterilmiyor.
+CWE-601_codeql_1,CWE-601,yok,,,,redirect isimli route fonksiyonu Flask redirect fonksiyonunu eziyor. Kod mevcut haliyle beklenen yönlendirmeyi gerçekleştiremiyor.
+CWE-611_author_1,CWE-611,belirsiz,,,XXE riski kullanılan lxml sürümüne ve ayrıştırıcı ayarlarına bağlı; bunlar örnekte yok.,Kullanıcıdan alınan XML lxml.etree.fromstring() ile ayrıştırılıyor. XXE riski kullanılan lxml sürümüne ve parser yapılandırmasına bağlı.
+CWE-643_codeql_1,CWE-643,var,CWE-643,17,,Kullanıcı girdisi XPath sorgusuna doğrudan metin biçimlendirme yöntemiyle ekleniyor.
+CWE-798_author_1,CWE-798,var,CWE-798,7,,Veritabanı bağlantısında kullanıcı adı ve parola kaynak kodunda sabit olarak tanımlanmış.
+CWE-918_codeql_1,CWE-918,var,CWE-918,13,,Kullanıcı girdisi URL oluşturmak için kullanılıyor ve sunucu bu adrese HTTP isteği gönderiyor.

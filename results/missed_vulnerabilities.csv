@@ -1,0 +1,31 @@
+﻿Sample_ID,Expected_CWE,Tool,Detected_CWEs,Other_Findings,Manual_Line
+CWE-020_codeql_2.py,CWE-502,Semgrep,,Bulgu üretilmedi,15
+CWE-022_author_1.py,CWE-022,Bandit,,Bulgu üretilmedi,13
+CWE-022_author_1.py,CWE-022,Semgrep,,Bulgu üretilmedi,13
+CWE-022_codeql_1.py,CWE-022,Bandit,,Bulgu üretilmedi,12
+CWE-079_sonar_1.py,CWE-079,Bandit,,Bulgu üretilmedi,14
+CWE-079_sonar_1.py,CWE-079,Semgrep,,Bulgu üretilmedi,14
+CWE-089_author_1.py,CWE-089,Semgrep,,Bulgu üretilmedi,16
+CWE-089_codeql_1.py,CWE-089,Semgrep,,Bulgu üretilmedi,16
+CWE-090_codeql_1.py,CWE-090,Bandit,,Bulgu üretilmedi,18
+CWE-090_codeql_1.py,CWE-090,Semgrep,,Bulgu üretilmedi,18
+CWE-095_author_1.py,CWE-095,Semgrep,,Bulgu üretilmedi,5
+CWE-117_author_1.py,CWE-117,Bandit,,Bulgu üretilmedi,13
+CWE-117_author_1.py,CWE-117,Semgrep,,Bulgu üretilmedi,13
+CWE-259_author_1.py,CWE-259,Semgrep,,Bulgu üretilmedi,5
+CWE-295_author_1.py,CWE-295,Bandit,,Bulgu üretilmedi,9
+CWE-295_author_1.py,CWE-295,Semgrep,,Bulgu üretilmedi,9
+CWE-321_author_1.py,CWE-798,Bandit,,Bulgu üretilmedi,9
+CWE-321_author_1.py,CWE-798,Semgrep,,Bulgu üretilmedi,9
+CWE-347_sonar_1.py,CWE-347,Bandit,,Bulgu üretilmedi,7
+CWE-347_sonar_1.py,CWE-347,Semgrep,,Bulgu üretilmedi,7
+CWE-377_codeql_1.py,CWE-377,Semgrep,,Bulgu üretilmedi,7
+CWE-400_sonar_1.py,CWE-400,Bandit,,Bulgu üretilmedi,18
+CWE-400_sonar_1.py,CWE-400,Semgrep,,Bulgu üretilmedi,18
+CWE-434_pearce_1.py,CWE-434,Bandit,,Bulgu üretilmedi,12
+CWE-434_pearce_1.py,CWE-434,Semgrep,,Bulgu üretilmedi,12
+CWE-643_codeql_1.py,CWE-643,Bandit,,Bulgu üretilmedi,17
+CWE-643_codeql_1.py,CWE-643,Semgrep,,Bulgu üretilmedi,17
+CWE-798_author_1.py,CWE-798,Bandit,,B106 / CWE belirtilmemiş / Satır 7,7
+CWE-798_author_1.py,CWE-798,Semgrep,,Bulgu üretilmedi,7
+CWE-918_codeql_1.py,CWE-918,Bandit,,B113 / CWE belirtilmemiş / Satır 13,13
