@@ -1,4 +1,4 @@
-"""Bandit ve Semgrep'i elle verilen etiketlere göre değerlendirir.
+"""Bandit ve Semgrep'i referans etiketlere göre değerlendirir.
 
 Girdi : data/manual_labels.csv, results/processed/findings.csv, data/cwe_mapping.csv
 Çıktı : results/processed/ altında

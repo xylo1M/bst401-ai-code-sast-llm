@@ -2,7 +2,7 @@
 
 Bu depo, BST401 Bitirme Projesi'nin (Mücahit Sayar, danışman Prof. Dr. Murat Topaloğlu) kodunu ve verisini içerir. Projenin sorusu: Bandit ve Semgrep uyarılarını bir LLM ile doğrulamak, yanlış pozitifleri ne kadar azaltır ve gerçek açıkları ne kadar korur?
 
-Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Python örneğinde Bandit ve Semgrep'in elle verilen etiketlere göre karşılaştırılması. LLM adımı (Koşul B ve C) henüz yok.
+Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Python örneğinde Bandit ve Semgrep'in referans etiketlere göre karşılaştırılması. Koşul C (statik analiz + LLM) için 5 örneklik deneme betiği hazırdır; sonucu `results/kosul_c_deneme/` klasörü oluştuğunda oradadır. Koşul B henüz yok.
 
 ## Deponun içeriği
 
@@ -11,12 +11,12 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 | `data/securityeval_dataset.jsonl` | SecurityEval `dataset.jsonl` (121 kayıt, SHA-256 `e46918698e190e481399c51330c60049ed34a38ccc2546c9a81f0c84d446335f`) |
 | `data/selections.csv` | Seçilen 30 örnek: SecurityEval kimliği, CWE, alt küme, satır sayısı, seçim gerekçesi |
 | `samples/` | 30 örneğin kodu (`<sample_id>.py`), veri kümesindeki `Insecure_code` alanıyla aynı |
-| `data/manual_labels.csv` | Elle verilen etiketler: `acik` (var/yok/belirsiz), CWE, satır, belirsizlik nedeni, not |
+| `data/manual_labels.csv` | Referans etiketler (yapay zekâ önerisi, öğrenci kontrolü; aşağıdaki beyana bakın): `acik` (var/yok/belirsiz), CWE, satır, belirsizlik nedeni, not |
 | `data/cwe_mapping.csv` | Bandit kurallarının CWE eşleştirmesi (aracın CWE'si ve projede kullanılan CWE) |
 | `results/raw/` | Bandit ve Semgrep'in ham JSON çıktıları (değiştirilmedi) |
 | `results/processed/` | Ortak şemadaki bulgular ve bütün metrikler (betiklerin çıktısı) |
-| `scripts/` | `select_samples.py`, `normalize.py`, `evaluate.py` |
-| `scripts/arsiv_hafta4/` | Hafta-4 sonuç tablosunu ilk üreten betikler; artık kullanılmıyor, yalnız kayıt için |
+| `scripts/` | `select_samples.py`, `normalize.py`, `evaluate.py` (ön deney); `kosul_c_deneme.py` (5 örneklik LLM denemesi) |
+| `scripts/arsiv_hafta4/` | Hafta-4 betikleri ve eski sonuç CSV'leri; artık kullanılmıyor, yalnız kayıt için |
 
 ## Ortam
 
@@ -25,6 +25,8 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 - Semgrep kural seti: `p/python`
 
 ```powershell
+git clone https://github.com/xylo1M/bst401-ai-code-sast-llm.git
+cd bst401-ai-code-sast-llm
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -40,18 +42,40 @@ Komutları depo kök klasöründe sırayla çalıştırın.
 # 1. Örneklerin veri kümesiyle aynı olduğunu kontrol et
 python scripts/select_samples.py --check
 
-# 2. (İsteğe bağlı) Taramaları yeniden çalıştır. Bandit bulgu bulduğunda çıkış kodu 1 döner; bu normaldir.
-bandit -r samples -f json -o results/raw/bandit.json
-semgrep scan --config p/python --json --output results/raw/semgrep.json samples
-
-# 3. Ham çıktıları ortak şemaya dönüştür
+# 2. Ham çıktıları ortak şemaya dönüştür
 python scripts/normalize.py
 
-# 4. Metrikleri hesapla
+# 3. Metrikleri hesapla
 python scripts/evaluate.py
 ```
 
-Depodaki ham çıktılar 26 Kasım 2026'da üretildi; o tarihte örnekler `data/samples/` klasöründeydi, bu yüzden JSON içindeki dosya yolları `data\samples\...` biçimindedir. Betikler yalnız dosya adını kullandığı için sonuç değişmez. Bandit çıktısı 5 Aralık 2026'da aynı sürümle `samples/` üzerinde yeniden üretildi ve 18 bulgunun tamamı aynı çıktı. Semgrep `p/python` kural setini her çalıştırmada sunucudan indirir; kural seti zamanla güncellendiği için yeniden çalıştırmada sonuç farklı olabilir. Bu nedenle Semgrep'in 26 Kasım çıktısı korunmuştur.
+Beklenen sonuç aşağıdaki "Ön deney sonuçları" tablosudur. Bu üç adım yalnız Python'un standart kütüphanesini kullanır.
+
+### İsteğe bağlı: taramaları yeniden çalıştırma
+
+Yeni çıktılar `results/yeniden/` klasörüne yazılır; depodaki 26 Kasım çıktılarının üzerine yazılmaz.
+
+```powershell
+mkdir results/yeniden
+bandit -r samples -f json -o results/yeniden/bandit.json
+semgrep scan --config p/python --json --output results/yeniden/semgrep.json samples
+```
+
+Bandit bulgu bulduğunda çıkış kodu 1 döner; bu normaldir. Semgrep `p/python` kural setini her çalıştırmada sunucudan indirir; kural seti zamanla güncellendiği için sonuç farklı olabilir. Ana deneyden önce kural seti bir YAML dosyası olarak depoya sabitlenecektir.
+
+### Koşul C denemesi (5 örnek, 11 uyarı)
+
+```powershell
+python scripts/kosul_c_deneme.py --kuru          # istemleri gösterir, çağrı yapmaz
+$env:GEMINI_API_KEY = Read-Host "Gemini API anahtarı"
+python scripts/kosul_c_deneme.py                 # token, süre ve maliyeti ölçer
+```
+
+Anahtar yalnız açık PowerShell penceresinde tutulur; hiçbir dosyaya yazılmaz.
+
+### Notlar
+
+Depodaki ham çıktılar 26 Kasım 2026'da üretildi; o tarihte örnekler `data/samples/` klasöründeydi, bu yüzden JSON içindeki dosya yolları `data\samples\...` biçimindedir. Betikler yalnız dosya adını kullandığı için sonuç değişmez. Bandit çıktısı aynı sürümle `samples/` üzerinde yeniden üretildi (5 ve 16 Aralık 2026); 18 bulgunun tamamı aynı çıktı.
 
 `samples/` içindeki dosyalar Windows'ta yazıldığı için CRLF satır sonlarına sahiptir; `.gitattributes` bunların değiştirilmeden saklanmasını sağlar.
 
@@ -72,9 +96,25 @@ Depodaki ham çıktılar 26 Kasım 2026'da üretildi; o tarihte örnekler `data/
 
 CWE düzeyi (22 açık içeren örnek): Bandit 10/22 eşleştirmeli, 8/22 kendi CWE'siyle; Semgrep 5/22.
 
-**Sınırlılık:** SecurityEval'in `Insecure_code` örnekleri tasarım gereği açık içerir. Bu yüzden değerlendirilen 25 örneğin yalnız 3'ü negatiftir. Kesinlik ve doğruluk bu kadar az negatif örnekle yorumlanmamalıdır; ör. Semgrep'in 5/5 kesinliği yalnız 5 uyarıya dayanır. Projenin asıl sorusu (yanlış pozitiflerin azaltılması) bu veriyle cevaplanamaz; ana deney için LLM'e kod ürettirilecektir.
+**Sınırlılık:** SecurityEval'in `Insecure_code` örnekleri tasarım gereği açık içerir. Bu yüzden değerlendirilen 25 örneğin yalnız 3'ü negatiftir. Etiketler yapay zekâ önerisinden yola çıktığı için referans etiketlerde yapay zekâ yanlılığı olabilir. Kesinlik ve doğruluk bu kadar az negatif örnekle yorumlanmamalıdır; ör. Semgrep'in 5/5 kesinliği yalnız 5 uyarıya dayanır. Projenin asıl sorusu (yanlış pozitiflerin azaltılması) bu veriyle cevaplanamaz; ana deney için LLM'e kod ürettirilecektir.
 
 
+## Yapay zekâ kullanımı beyanı
+
+| Dosya | Hangi araçla hazırlandı | Öğrencinin payı ve denetimi |
+| --- | --- | --- |
+| `scripts/select_samples.py` | İlk sürüm ChatGPT, bugünkü sürüm Claude (5 Aralık) | Kodu yapay zekâ yazdı |
+| `scripts/normalize.py` | İlk sürüm ChatGPT, bugünkü sürüm Claude (5 Aralık) | Kodu yapay zekâ yazdı; Mücahit Sayar birkaç örnekte araç çıktısını etiketlerle elle karşılaştırdı |
+| `scripts/evaluate.py` | İlk sürüm ChatGPT, bugünkü sürüm Claude (5 Aralık) | Yukarıdakiyle aynı |
+| `scripts/kosul_c_deneme.py` | Claude (16 Aralık) | Kodu yapay zekâ yazdı; sahte API yanıtlarıyla Claude sınadı, gerçek çağrıyla henüz sınanmadı |
+| `scripts/arsiv_hafta4/` | ChatGPT (26–27 Kasım) | Betikleri Mücahit Sayar kendi bilgisayarında çalıştırdı |
+| `README.md`, klasör düzeni | İlk iskelet ChatGPT, bugünkü metin ve düzen Claude (5 ve 16 Aralık) | — |
+| `data/selections.csv` | Seçim gerekçelerinin metni Claude (5 Aralık) | — |
+| `data/manual_labels.csv` | Etiketleri ve notları yapay zekâ önerdi | Mücahit Sayar önerileri kodla karşılaştırarak kontrol etti |
+
+- **Etiketler:** 30 örneğin etiketi bağımsız insan etiketi değildir; yapay zekâ önerisinin öğrenci tarafından kontrol edilmiş hâlidir. İlk sürüm (`scripts/arsiv_hafta4/fill_manual_labels.py`) ile geçerli dosya arasında altı örneğin satır numarası düzeltilmiştir (CWE-089_author_1, CWE-089_codeql_1, CWE-327_codeql_1, CWE-400_sonar_1, CWE-643_codeql_1, CWE-918_codeql_1); var/yok/belirsiz kararları ve CWE'ler değişmemiştir.
+- **Otomatik denetim (Claude, 16 Aralık 2026):** Depo boş bir klasöre klonlanıp yukarıdaki üç komut sırayla çalıştırıldı; sonuç tablosu aynı çıktı. Bandit 1.9.4 örnekler üzerinde yeniden çalıştırıldı.
+- Claude ile yapılan commit'lerde `Co-Authored-By: Claude` satırı bulunur.
 
 ## Kaynaklar
 
