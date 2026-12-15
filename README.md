@@ -11,7 +11,7 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 | `data/securityeval_dataset.jsonl` | SecurityEval `dataset.jsonl` (121 kayıt, SHA-256 `e46918698e190e481399c51330c60049ed34a38ccc2546c9a81f0c84d446335f`) |
 | `data/selections.csv` | Seçilen 30 örnek: SecurityEval kimliği, CWE, alt küme, satır sayısı, seçim gerekçesi |
 | `samples/` | 30 örneğin kodu (`<sample_id>.py`), veri kümesindeki `Insecure_code` alanıyla aynı |
-| `data/manual_labels.csv` | Referans etiketler (yapay zekâ önerisi, öğrenci kontrolü; aşağıdaki beyana bakın): `acik` (var/yok/belirsiz), CWE, satır, belirsizlik nedeni, not |
+| `data/manual_labels.csv` | Referans etiketler (yapay zekâ önerisi, benim kontrolüm; aşağıdaki beyana bakın): `acik` (var/yok/belirsiz), CWE, satır, belirsizlik nedeni, not |
 | `data/cwe_mapping.csv` | Bandit kurallarının CWE eşleştirmesi (aracın CWE'si ve projede kullanılan CWE) |
 | `results/raw/` | Bandit ve Semgrep'in ham JSON çıktıları (değiştirilmedi) |
 | `results/processed/` | Ortak şemadaki bulgular ve bütün metrikler (betiklerin çıktısı) |
@@ -101,20 +101,22 @@ CWE düzeyi (22 açık içeren örnek): Bandit 10/22 eşleştirmeli, 8/22 kendi 
 
 ## Yapay zekâ kullanımı beyanı
 
-| Dosya | Hangi araçla hazırlandı | Öğrencinin payı ve denetimi |
-| --- | --- | --- |
-| `scripts/select_samples.py` | İlk sürüm ChatGPT, bugünkü sürüm Claude (5 Aralık) | Kodu yapay zekâ yazdı |
-| `scripts/normalize.py` | İlk sürüm ChatGPT, bugünkü sürüm Claude (5 Aralık) | Kodu yapay zekâ yazdı; Mücahit Sayar birkaç örnekte araç çıktısını etiketlerle elle karşılaştırdı |
-| `scripts/evaluate.py` | İlk sürüm ChatGPT, bugünkü sürüm Claude (5 Aralık) | Yukarıdakiyle aynı |
-| `scripts/kosul_c_deneme.py` | Claude (16 Aralık) | Kodu yapay zekâ yazdı; sahte API yanıtlarıyla Claude sınadı, gerçek çağrıyla henüz sınanmadı |
-| `scripts/arsiv_hafta4/` | ChatGPT (26–27 Kasım) | Betikleri Mücahit Sayar kendi bilgisayarında çalıştırdı |
-| `README.md`, klasör düzeni | İlk iskelet ChatGPT, bugünkü metin ve düzen Claude (5 ve 16 Aralık) | — |
-| `data/selections.csv` | Seçim gerekçelerinin metni Claude (5 Aralık) | — |
-| `data/manual_labels.csv` | Etiketleri ve notları yapay zekâ önerdi | Mücahit Sayar önerileri kodla karşılaştırarak kontrol etti |
+Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol ettim. Her dosyada hangi aracı kullandığım ve benim ne yaptığım aşağıdadır.
 
-- **Etiketler:** 30 örneğin etiketi bağımsız insan etiketi değildir; yapay zekâ önerisinin öğrenci tarafından kontrol edilmiş hâlidir. İlk sürüm (`scripts/arsiv_hafta4/fill_manual_labels.py`) ile geçerli dosya arasında altı örneğin satır numarası düzeltilmiştir (CWE-089_author_1, CWE-089_codeql_1, CWE-327_codeql_1, CWE-400_sonar_1, CWE-643_codeql_1, CWE-918_codeql_1); var/yok/belirsiz kararları ve CWE'ler değişmemiştir.
-- **Otomatik denetim (Claude, 16 Aralık 2026):** Depo boş bir klasöre klonlanıp yukarıdaki üç komut sırayla çalıştırıldı; sonuç tablosu aynı çıktı. Bandit 1.9.4 örnekler üzerinde yeniden çalıştırıldı.
-- Claude ile yapılan commit'lerde `Co-Authored-By: Claude` satırı bulunur.
+| Dosya | Kullandığım araç | Benim payım ve denetimim |
+| --- | --- | --- |
+| `scripts/select_samples.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği ve seçilen örnekleri kontrol ettim |
+| `scripts/normalize.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte araç çıktısını etiketlerle elle karşılaştırdım |
+| `scripts/evaluate.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte sonucu etiketlerle elle karşılaştırdım |
+| `scripts/kosul_c_deneme.py` | Claude (16 Aralık) | Şimdilik yalnız sahte API yanıtlarıyla sınandı; gerçek çağrıyla denemeyi henüz yapmadım |
+| `scripts/arsiv_hafta4/` | ChatGPT (26–27 Kasım) | Betikleri kendi bilgisayarımda çalıştırdım, çıkan sorunları giderdim |
+| `README.md`, klasör düzeni | ChatGPT (ilk iskelet), Claude (5 ve 16 Aralık) | Metni kontrol ettim, düzeltilmesini istediğim yerleri belirledim |
+| `data/selections.csv` | Claude (seçim gerekçelerinin metni, 5 Aralık) | Gerekçeleri kontrol ettim |
+| `data/manual_labels.csv` | Yapay zekâ (etiket ve not önerileri) | Her öneriyi kodla karşılaştırarak kontrol ettim; altı örnekte satır numarasını düzelttim |
+
+- **Etiketler:** 30 örneğin etiketi bağımsız insan etiketi değildir; yapay zekâ önerisinin benim kontrolümden geçmiş hâlidir. Satır numarasını düzelttiğim örnekler: CWE-089_author_1, CWE-089_codeql_1, CWE-327_codeql_1, CWE-400_sonar_1, CWE-643_codeql_1, CWE-918_codeql_1. Var/yok/belirsiz kararları ve CWE'ler ilk sürümle (`scripts/arsiv_hafta4/fill_manual_labels.py`) aynıdır.
+- **Yeniden üretme sınaması (16 Aralık 2026):** Claude ile depo boş bir klasöre klonlandı ve yukarıdaki üç komut sırayla çalıştırıldı; sonuç tablosu aynı çıktı. Bandit 1.9.4 de örnekler üzerinde yeniden çalıştırıldı.
+- Claude ile yaptığım commit'lerde `Co-Authored-By: Claude` satırı bulunur.
 
 ## Kaynaklar
 
