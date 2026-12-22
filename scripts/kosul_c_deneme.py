@@ -133,7 +133,7 @@ def main():
     if not anahtar:
         raise SystemExit("GEMINI_API_KEY ortam değişkeni tanımlı değil. Önce --kuru ile deneyebilirsiniz.")
 
-    with (ROOT / "data" / "manual_labels.csv").open(newline="", encoding="utf-8-sig") as f:
+    with (ROOT / "data" / "labels_nihai.csv").open(newline="", encoding="utf-8-sig") as f:
         etiketler = {r["sample_id"]: r["acik"] for r in csv.DictReader(f)}
 
     kayitlar, ozet = [], []

@@ -1,6 +1,6 @@
 """Bandit ve Semgrep'i referans etiketlere göre değerlendirir.
 
-Girdi : data/manual_labels.csv, results/processed/findings.csv, data/cwe_mapping.csv
+Girdi : data/labels_nihai.csv, results/processed/findings.csv, data/cwe_mapping.csv
 Çıktı : results/processed/ altında
     sample_predictions.csv  örnek düzeyinde araç kararları
     metrics.csv             örnek düzeyi TP/FP/FN/TN, kesinlik, duyarlılık, F1, doğruluk
@@ -24,7 +24,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LABELS = ROOT / "data" / "manual_labels.csv"
+LABELS = ROOT / "data" / "labels_nihai.csv"
 MAPPING = ROOT / "data" / "cwe_mapping.csv"
 FINDINGS = ROOT / "results" / "processed" / "findings.csv"
 OUT = ROOT / "results" / "processed"
