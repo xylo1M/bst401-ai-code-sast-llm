@@ -132,7 +132,8 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `scripts/etiket_donustur.py`, `scripts/nihai_etiketler.py`, `scripts/karsilastir.py` | Claude (23 Aralık) | Çıktılarını kendi etiketlerimle karşılaştırdım |
 
 - **Etiketler:** 30 örneğin etiketi bağımsız insan etiketi değildir; yapay zekâ önerisinin benim kontrolümden geçmiş hâlidir. Satır numarasını düzelttiğim örnekler: CWE-089_author_1, CWE-089_codeql_1, CWE-327_codeql_1, CWE-400_sonar_1, CWE-643_codeql_1, CWE-918_codeql_1. Var/yok/belirsiz kararları ve CWE'ler ilk sürümle (`scripts/arsiv_hafta4/fill_manual_labels.py`) aynıdır.
-- **Yeniden üretme sınaması (16 Aralık 2026):** Claude ile depo boş bir klasöre klonlandı ve yukarıdaki üç komut sırayla çalıştırıldı; sonuç tablosu aynı çıktı. Bandit 1.9.4 de örnekler üzerinde yeniden çalıştırıldı.
+- **Yeniden üretme sınaması (23 Aralık 2026, 00:44–00:45, kendi bilgisayarım):** Depoyu masaüstünde boş bir klasöre klonladım ve yukarıdaki üç komutu sırayla çalıştırdım. Hata çıkmadı; sonuç "Ön deney sonuçları" tablosuyla aynı (Bandit 12/1/15/1, Semgrep 5/0/22/2). PowerShell kaydı: `results/klon_sinamasi_2026-12-23.txt`.
+- **Önceki sınama (16 Aralık 2026):** Aynı sınamayı Claude yapmıştı; Bandit 1.9.4 de örnekler üzerinde yeniden çalıştırılmıştı.
 - Claude ile yaptığım commit'lerde `Co-Authored-By: Claude` satırı bulunur.
 
 ## Kaynaklar

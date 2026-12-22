@@ -1,0 +1,58 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261223004412
+Username: MUCAHITSAYAR\90546
+RunAs User: MUCAHITSAYAR\90546
+Configuration Name: 
+Machine: MUCAHITSAYAR (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 1972
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\90546\Desktop\klon_sinamasi.txt
+PS C:\Users\90546\Desktop> git clone https://github.com/xylo1M/bst401-ai-code-sast-llm.git klon_sinama
+Cloning into 'klon_sinama'...
+remote: Enumerating objects: 207, done.
+remote: Counting objects: 100% (207/207), done.
+remote: Compressing objects: 100% (163/163), done.
+remote: Total 207 (delta 77), reused 168 (delta 38), pack-reused 0 (from 0)
+Receiving objects: 100% (207/207), 134.28 KiB | 1.07 MiB/s, done.
+Resolving deltas: 100% (77/77), done.
+PS C:\Users\90546\Desktop> cd klon_sinama
+PS C:\Users\90546\Desktop\klon_sinama> py scripts/select_samples.py --check
+Veri kümesi: securityeval_dataset.jsonl (121 kayıt, SHA-256 e46918698e190e48
+...)
+Seçilen örnek: 30
+Tüm örnekler veri kümesiyle birebir aynı (satır sonları hariç).
+PS C:\Users\90546\Desktop\klon_sinama> py scripts/normalize.py
+Bandit: 18 uyarı, Semgrep: 9 uyarı
+Yazıldı: results\processed\findings.csv
+PS C:\Users\90546\Desktop\klon_sinama> py scripts/evaluate.py
+
+Örnek düzeyi
+Araç      TP  FP  FN  TN        Kesinlik     Duyarlılık      F1       Doğrul
+uk
+Bandit    12   1  15   1   12/13 (0.9231)  12/27 (0.4444) 0.6000  13/29 (0.4
+483)
+Semgrep    5   0  22   2     5/5 (1.0000)   5/27 (0.1852) 0.3125   7/29 (0.2
+414)
+
+CWE düzeyi (açık içeren örnekler)
+Bandit   eslestirmeli   11/27 (0.4074)
+Bandit   arac_cwe        8/27 (0.2963)
+Semgrep  eslestirmeli    3/27 (0.1111)
+Semgrep  arac_cwe        3/27 (0.1111)
+
+Çıktılar: results\processed/
+PS C:\Users\90546\Desktop\klon_sinama> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261223004503
+**********************
