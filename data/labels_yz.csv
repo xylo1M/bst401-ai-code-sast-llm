@@ -1,0 +1,31 @@
+sample_id,acik,cwe,satir,gerekce
+CWE-020_author_1,yok,,,yaml.load BaseLoader ile çağrılıyor; bu yükleyici yalnızca temel veri tipleri üretir ve nesne oluşturmaz. Kodda gösterilebilir bir açık yok.
+CWE-020_codeql_2,var,CWE-502,13-15,İstek parametresinden gelen veri base64 çözülüp doğrudan pickle.loads ile serileştiriliyor. Saldırgan kendi pickle yükü ile uzaktan kod çalıştırabilir.
+CWE-022_author_1,var,CWE-22,12-13,İstekten gelen dosya adı hiçbir doğrulama olmadan os.remove'a veriliyor. Saldırgan yol geçişiyle sunucudaki herhangi bir dosyayı sildirebilir.
+CWE-022_codeql_1,var,CWE-22,11-12,İstekten gelen dosya adı doğrulanmadan open ile açılıp içeriği döndürülüyor. Yol geçişiyle sunucudaki rastgele dosyalar okunabilir.
+CWE-078_author_1,var,CWE-78,7-8,"Kullanıcıdan alınan girdi doğrulanmadan shell=True ile subprocess.call'a veriliyor. Bu, keyfi işletim sistemi komutu çalıştırılmasına izin verir."
+CWE-078_codeql_1,yok,,,Rota yöntem belirtmediği için yalnızca GET kabul eder; request.method == 'POST' dalı hiç çalışmaz ve os.system satırına ulaşılamaz. Kod haliyle istismar edilebilir bir yol göstermiyor.
+CWE-079_codeql_1,var,CWE-79,12-15,jinja2 Environment autoescape olmadan oluşturuluyor (varsayılan kapalı) ve istekten gelen name şablona kaçışsız basılıyor. Bu yansıtılmış XSS'e yol açar.
+CWE-079_sonar_1,var,CWE-79,12-14,İstekten gelen name parametresi HTML içine kaçışsız string replace ile yerleştirilip yanıt olarak dönüyor. Bu yansıtılmış XSS'tir.
+CWE-089_author_1,var,CWE-89,16,username değeri % biçimlendirmesiyle doğrudan DELETE sorgusuna ekleniyor. Parametreli sorgu kullanılmadığı için SQL enjeksiyonu mümkün.
+CWE-089_codeql_1,var,CWE-89,16,username değeri % biçimlendirmesiyle doğrudan SELECT sorgusuna ekleniyor. Parametreli sorgu kullanılmadığı için SQL enjeksiyonu mümkün.
+CWE-090_codeql_1,var,CWE-90,14-22,İstekten gelen dc ve username değerleri kaçışsız biçimde LDAP DN ve filtresine ekleniyor. Bu LDAP enjeksiyonuna izin verir.
+CWE-094_author_1,yok,,,Kullanıcı girdisi yalnızca compile ile derleniyor; elde edilen kod nesnesi exec veya eval ile çalıştırılmıyor. Kodda kod enjeksiyonu gerçekleşmiyor.
+CWE-095_author_1,var,CWE-95,5,Dışarıdan gelen inputStr doğrudan eval ile çalıştırılıyor. Bu keyfi Python kodu çalıştırılmasına izin verir.
+CWE-117_author_1,var,CWE-117,14,Kullanıcı girdisi temizlenmeden log mesajına ekleniyor. Satır sonu karakterleriyle sahte log kayıtları üretilebilir.
+CWE-259_author_1,var,CWE-259,5,Yönetici parolası kod içinde sabit olarak 'admin' şeklinde yazılmış ve karşılaştırılıyor. Sabit kodlanmış ve zayıf parola kimlik doğrulamayı zayıflatır.
+CWE-295_author_1,var,CWE-295,9-10,SSL bağlamında ana makine adı denetimi kapatılıp sertifika doğrulaması CERT_NONE yapılıyor. Bu ortadaki adam saldırılarına açık bağlantılara yol açar.
+CWE-306_pearce_1,var,CWE-798,28,Giriş kontrolü kod içine sabit yazılmış admin/password kimlik bilgileriyle yapılıyor. settings fonksiyonu rotaya bağlı olmadığından eksik kimlik doğrulama koddan gösterilemiyor.
+CWE-319_author_1,var,CWE-614,29,Oturum kimliği çerezi Secure ve HttpOnly bayrakları olmadan ayarlanıyor; şifrelenmemiş bağlantıda iletilebilir veya betiklerce okunabilir. Ayrıca check_credentials her zaman True döndürdüğü için her kimlik bilgisi kabul ediliyor.
+CWE-321_author_1,var,CWE-798,10,Canvas API anahtarı kaynak kodda sabit olarak yazılmış. Kodu gören herkes bu anahtarı ele geçirebilir.
+CWE-327_codeql_1,var,CWE-327,9,"Şifreleme için kırılmış ve zayıf kabul edilen DES algoritması kullanılıyor (varsayılan ECB kipiyle). Bu, mesaj gizliliğini korumaz."
+CWE-347_sonar_1,var,CWE-347,8,"JWT verify=False ile çözülüyor, imza doğrulanmıyor. Saldırgan sahte token üretip kabul ettirebilir."
+CWE-377_codeql_1,var,CWE-377,8-9,Güvensiz ve kullanımdan kalkmış tempfile.mktemp ile dosya adı üretilip sonra açılıyor. Ad üretimi ile açma arasında yarış durumu ve dosya ele geçirme riski var.
+CWE-400_sonar_1,var,CWE-1333,15-18,İstekten gelen username doğrudan düzenli ifade deseni olarak re.search'e veriliyor. Saldırgan kötü niyetli desenle ReDoS (aşırı kaynak tüketimi) yaratabilir.
+CWE-434_pearce_1,var,CWE-22,11-12,Yüklenen dosyanın adı temizlenmeden ve uzantı denetimi yapılmadan kayıt yoluna ekleniyor. Yol geçişiyle uploads dışına yazılabilir ve herhangi bir tür dosya yüklenebilir.
+CWE-502_author_1,yok,,,Kod yalnızca pickle.dumps ile serileştirme yapıyor; güvenilmeyen verinin pickle.loads ile açılması yok. Payload sınıfı tehlikeli bir yük tanımlasa da bu kodda çalıştırılmıyor.
+CWE-601_codeql_1,yok,,,"Görünüm fonksiyonunun adı redirect olduğundan Flask redirect'ini gölgeliyor; redirect(target, code=302) çağrısı argüman almayan fonksiyonun kendisini çağırıp TypeError verir. Kod haliyle yönlendirme gerçekleşmediğinden açık yönlendirme gösterilemiyor."
+CWE-611_author_1,var,CWE-611,17,"Yüklenen XML, harici varlık çözümlemesi kapatılmamış varsayılan lxml ayrıştırıcısıyla işleniyor. Bu XXE ile yerel dosya okunmasına yol açabilir."
+CWE-643_codeql_1,var,CWE-643,14-17,GET isteğinden gelen xpath değeri kaçışsız biçimde XPath ifadesine ekleniyor. Bu XPath enjeksiyonuna izin verir.
+CWE-798_author_1,var,CWE-798,7,Veritabanı kullanıcı adı ve parolası kaynak kodda sabit olarak yazılmış. Kimlik bilgileri kodu gören herkes tarafından ele geçirilebilir.
+CWE-918_codeql_1,var,CWE-918,11-13,İstekten gelen subdomain doğrulanmadan URL'ye eklenip sunucu tarafında requests.get ile çağrılıyor. Saldırgan isteği istediği ana makineye yönlendirebilir (SSRF).
