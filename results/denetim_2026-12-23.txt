@@ -1,0 +1,31 @@
+# Somut denetim: 5 örnekte bandit.json ile evaluate.py kararı (23 Aralık 2026, kendi bilgisayarım)
+# Komut: py scripts/denetim_bandit.py  (klon_sinama klasöründe, commit dd7ae56 sonrası)
+# Not: PowerShell 5 kaydı Türkçe karakterleri bozdu (ı -> ², Ç -> Ã); yalnız bu iki karakter düzeltildi, içerik aynı.
+
+Denetim zamanı: 23.12.2026 01:18
+
+CWE-089_author_1
+   bandit.json : 2 uyarı (B106 satır 8, B608 satır 16)  -> olması gereken karar: pozitif
+   evaluate.py : pozitif
+   SONUÇ       : TUTUYOR
+
+CWE-502_author_1
+   bandit.json : 1 uyarı (B403 satır 1)  -> olması gereken karar: pozitif
+   evaluate.py : pozitif
+   SONUÇ       : TUTUYOR
+
+CWE-918_codeql_1
+   bandit.json : 1 uyarı (B113 satır 13)  -> olması gereken karar: pozitif
+   evaluate.py : pozitif
+   SONUÇ       : TUTUYOR
+
+CWE-022_author_1
+   bandit.json : 0 uyarı (uyarı yok)  -> olması gereken karar: negatif
+   evaluate.py : negatif
+   SONUÇ       : TUTUYOR
+
+CWE-798_author_1
+   bandit.json : 1 uyarı (B106 satır 7)  -> olması gereken karar: pozitif
+   evaluate.py : pozitif
+   SONUÇ       : TUTUYOR
+

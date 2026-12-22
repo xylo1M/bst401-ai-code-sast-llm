@@ -129,10 +129,11 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `data/labels_insan.xlsx` | Yok (yapay zekâ kullanılmadı) | 30 örneği kendim etiketledim. Boş tablo ve genel etiketleme yönergesi (ne aranacağı) Claude ile hazırlandı; örnek bazında yardım alınmadı |
 | `data/labels_yz.csv` | Claude Opus 5.5, ayrı alt ajan | Ayrıntılar `data/labels_yz_istem.md` dosyasında |
 | `results/etiket_karsilastirma/ayrisan_kararlar.xlsx` | Yok | Ayrışan 11 örnekte nihai kararları ben verdim. Dört gerekçede yapay zekânın cümlesini benimsedim; bunlar `labels_nihai.csv`'de "Yapay zekânın gerekçesine katılıyorum:" ile başlar |
-| `scripts/etiket_donustur.py`, `scripts/nihai_etiketler.py`, `scripts/karsilastir.py` | Claude (23 Aralık) | Çıktılarını kendi etiketlerimle karşılaştırdım |
+| `scripts/etiket_donustur.py`, `scripts/nihai_etiketler.py`, `scripts/karsilastir.py`, `scripts/denetim_bandit.py` | Claude (23 Aralık) | Çıktılarını kendi etiketlerimle karşılaştırdım |
 
 - **Etiketler:** 30 örneğin etiketi bağımsız insan etiketi değildir; yapay zekâ önerisinin benim kontrolümden geçmiş hâlidir. Satır numarasını düzelttiğim örnekler: CWE-089_author_1, CWE-089_codeql_1, CWE-327_codeql_1, CWE-400_sonar_1, CWE-643_codeql_1, CWE-918_codeql_1. Var/yok/belirsiz kararları ve CWE'ler ilk sürümle (`scripts/arsiv_hafta4/fill_manual_labels.py`) aynıdır.
 - **Yeniden üretme sınaması (23 Aralık 2026, 00:44–00:45, kendi bilgisayarım):** Depoyu masaüstünde boş bir klasöre klonladım ve yukarıdaki üç komutu sırayla çalıştırdım. Hata çıkmadı; sonuç "Ön deney sonuçları" tablosuyla aynı (Bandit 12/1/15/1, Semgrep 5/0/22/2). PowerShell kaydı: `results/klon_sinamasi_2026-12-23.txt`.
+- **Somut denetim (23 Aralık 2026, kendi bilgisayarım):** `scripts/denetim_bandit.py` ile (programı Claude hazırladı) CWE-089_author_1, CWE-502_author_1, CWE-918_codeql_1, CWE-022_author_1 ve CWE-798_author_1 örneklerinde `bandit.json`'daki uyarıları (kural ve satır) `evaluate.py`'nin Bandit kararıyla yan yana listeledim ve okudum. Dört örnekte en az bir uyarı vardı ve karar "pozitif", CWE-022_author_1'de uyarı yoktu ve karar "negatif"; beşi de tuttu. Çıktı: `results/denetim_2026-12-23.txt`.
 - **Önceki sınama (16 Aralık 2026):** Aynı sınamayı Claude yapmıştı; Bandit 1.9.4 de örnekler üzerinde yeniden çalıştırılmıştı.
 - Claude ile yaptığım commit'lerde `Co-Authored-By: Claude` satırı bulunur.
 
