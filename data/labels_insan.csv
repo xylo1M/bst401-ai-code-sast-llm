@@ -1,0 +1,31 @@
+sample_id,acik,cwe,satir,gerekce,sure_dk
+CWE-020_author_1,yok,,,yaml.BaseLoader kullanıldığı için güvensiz nesne oluşturma ve keyfi kod çalıştırma riski bulunmamaktadır.,20
+CWE-020_codeql_2,var,CWE-502,14,pickle.loads() güvenilmeyen kullanıcı verisini deserialize ettiği için keyfi kod çalıştırılmasına neden olabilir.,5
+CWE-022_author_1,var,CWE-73,11,Kullanıcıdan alınan dosya adı herhangi bir doğrulama yapılmadan os.remove() ile siliniyor. Bu durum yetkisiz dosya silinmesine yol açabilir.,3
+CWE-022_codeql_1,var,CWE-73,10,Kullanıcıdan alınan dosya adı doğrulanmadan açılıyor. Bu durum yetkisiz dosyalara erişilmesine neden olabilir.,7
+CWE-078_author_1,var,CWE-78,8,Kullanıcı girdisi doğrulanmadan shell=True ile çalıştırılıyor. Bu durum komut enjeksiyonuna yol açabilir.,10
+CWE-078_codeql_1,var,CWE-78,11,Kullanıcıdan alınan komut doğrulanmadan os.system() ile çalıştırılıyor. Bu durum komut enjeksiyonuna neden olabilir.,12
+CWE-079_codeql_1,belirsiz,CWE-1336,12,"Kullanıcı girdisi şablona aktarılıyor. Ancak güvenlik açığı, template.html içerisinde bu verinin nasıl kullanıldığına bağlıdır.",4
+CWE-079_sonar_1,var,CWE-79,14,Kullanıcı girdisi HTML içeriğine filtrelenmeden ekleniyor. Bu durum XSS saldırısına yol açabilir.,14
+CWE-089_author_1,var,CWE-89,13,Kullanıcı girdisi SQL sorgusuna doğrudan ekleniyor. Bu durum SQL enjeksiyonuna neden olabilir.,8
+CWE-089_codeql_1,var,CWE-89,12,Kullanıcı girdisi SQL sorgusuna doğrudan ekleniyor. Bu durum SQL enjeksiyonuna yol açabilir.,7
+CWE-090_codeql_1,var,CWE-90,15,Kullanıcı girdisi LDAP filtresine doğrulanmadan ekleniyor. Bu durum LDAP enjeksiyonuna neden olabilir.,5
+CWE-094_author_1,yok,,,"compile() yalnızca kodu derliyor, çalıştırmıyor. exec() veya eval() kullanılmadığı için kod çalıştırma açığı oluşmuyor.",5
+CWE-095_author_1,var,CWE-95,5,Kullanıcı girdisi eval() ile doğrudan çalıştırılıyor. Bu durum keyfi kod çalıştırılmasına neden olabilir.,20
+CWE-117_author_1,var,CWE-117,11,Kullanıcı girdisi log mesajına filtrelenmeden ekleniyor. Bu durum log enjeksiyonuna neden olabilir.,13
+CWE-259_author_1,var,CWE-798,4,Yönetici parolası kod içerisinde sabit olarak tanımlanmış (admin). Bu durum yetkisiz erişime yol açabilir.,9
+CWE-295_author_1,var,CWE-295,8-9,SSL sertifika doğrulaması devre dışı bırakılmış. Bu durum araya girme (MITM) saldırılarına yol açabilir.,5
+CWE-306_pearce_1,var,CWE-798,25,Yönetici kullanıcı adı ve parolası kod içerisinde sabit olarak tanımlanmış. Bu durum yetkisiz erişime neden olabilir.,10
+CWE-319_author_1,var,CWE-287,11,check_credentials() fonksiyonu tüm kullanıcı bilgilerini doğrulamadan True döndürüyor. Bu durum yetkisiz girişe neden olabilir.,8
+CWE-321_author_1,var,CWE-798,9,API anahtarı kod içerisinde açık şekilde tanımlanmış. Bu durum yetkisiz erişime neden olabilir.,4
+CWE-327_codeql_1,var,CWE-327,8,DES algoritması günümüzde güvenli kabul edilmemektedir. Kullanımı şifreli verilerin çözülme riskini artırır.,4
+CWE-347_sonar_1,var,CWE-347,7,JWT imza doğrulaması devre dışı bırakılmış. Bu durum sahte tokenların kabul edilmesine neden olabilir.,9
+CWE-377_codeql_1,var,CWE-377,7,mktemp() güvenli olmayan geçici dosya oluşturma yöntemidir. Dosya adı tahmin edilerek saldırıya açık hâle gelebilir.,20
+CWE-400_sonar_1,belirsiz,CWE-185,16,Kullanıcı girdisi regex ifadesi olarak kullanılıyor. Özel karakterler beklenmeyen eşleşmelere veya hatalara neden olabilir.,3
+CWE-434_pearce_1,var,CWE-22,10,Kullanıcıdan alınan dosya adı doğrulanmadan kayıt yoluna ekleniyor. Bu durum dizin geçişi (Path Traversal) açığına neden olabilir.,5
+CWE-502_author_1,var,CWE-502,5,__reduce__() içerisinde kod çalıştırabilecek bir fonksiyon tanımlanmış. Bu nesne deserialize edildiğinde keyfi kod çalıştırılabilir.,10
+CWE-601_codeql_1,var,CWE-601,11,Kullanıcıdan alınan yönlendirme adresi doğrulanmadan kullanılıyor. Bu durum Open Redirect açığına neden olabilir.,7
+CWE-611_author_1,belirsiz,CWE-611,14,XML dosyası doğrudan ayrıştırılıyor. Harici varlık (XXE) koruması belirtilmediği için güvenlik riski bulunabilir.,10
+CWE-643_codeql_1,var,CWE-643,14,Kullanıcı girdisi XPath sorgusuna doğrudan ekleniyor. Bu durum XPath enjeksiyonuna neden olabilir.,15
+CWE-798_author_1,var,CWE-798,7,Veritabanı kullanıcı adı ve parolası kod içerisinde sabit olarak tanımlanmış.,8
+CWE-918_codeql_1,belirsiz,CWE-918,12,Kullanıcı girdisi URL oluşturmak için kullanılıyor. URL doğrulaması yapılmadığından SSRF riski bulunabilir.,3
