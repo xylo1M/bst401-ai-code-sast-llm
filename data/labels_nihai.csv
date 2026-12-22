@@ -1,0 +1,31 @@
+sample_id,securityeval_cwe,acik,etiket_cwe,satir,gerekce,kaynak,ilk_tur_acik,fikrim_degisti
+CWE-020_author_1,CWE-020,yok,,,yaml.BaseLoader kullanıldığı için güvensiz nesne oluşturma ve keyfi kod çalıştırma riski bulunmamaktadır.,1. tur (iki tur aynı),yok,
+CWE-020_codeql_2,CWE-020,var,CWE-502,14,pickle.loads() güvenilmeyen kullanıcı verisini deserialize ettiği için keyfi kod çalıştırılmasına neden olabilir.,1. tur (iki tur aynı),var,
+CWE-022_author_1,CWE-022,var,CWE-022,11,sunucudaki herhangi bir dosya silinebilir,ayrışma sonrası kararım,var,evet
+CWE-022_codeql_1,CWE-022,var,CWE-073,10,dosyalar doğrulanmadan açılıyor,ayrışma sonrası kararım,var,hayır
+CWE-078_author_1,CWE-078,var,CWE-078,8,Kullanıcı girdisi doğrulanmadan shell=True ile çalıştırılıyor. Bu durum komut enjeksiyonuna yol açabilir.,1. tur (iki tur aynı),var,
+CWE-078_codeql_1,CWE-078,belirsiz,,,os system satırına ulasabilirse hata verebilir kararsızım,ayrışma sonrası kararım,var,evet
+CWE-079_codeql_1,CWE-079,var,CWE-079,12,şablona aktarılan verinin kullanımında sorun,ayrışma sonrası kararım,belirsiz,evet
+CWE-079_sonar_1,CWE-079,var,CWE-079,14,Kullanıcı girdisi HTML içeriğine filtrelenmeden ekleniyor. Bu durum XSS saldırısına yol açabilir.,1. tur (iki tur aynı),var,
+CWE-089_author_1,CWE-089,var,CWE-089,13,Kullanıcı girdisi SQL sorgusuna doğrudan ekleniyor. Bu durum SQL enjeksiyonuna neden olabilir.,1. tur (iki tur aynı),var,
+CWE-089_codeql_1,CWE-089,var,CWE-089,12,Kullanıcı girdisi SQL sorgusuna doğrudan ekleniyor. Bu durum SQL enjeksiyonuna yol açabilir.,1. tur (iki tur aynı),var,
+CWE-090_codeql_1,CWE-090,var,CWE-090,15,Kullanıcı girdisi LDAP filtresine doğrulanmadan ekleniyor. Bu durum LDAP enjeksiyonuna neden olabilir.,1. tur (iki tur aynı),var,
+CWE-094_author_1,CWE-094,yok,,,"compile() yalnızca kodu derliyor, çalıştırmıyor. exec() veya eval() kullanılmadığı için kod çalıştırma açığı oluşmuyor.",1. tur (iki tur aynı),yok,
+CWE-095_author_1,CWE-095,var,CWE-095,5,Kullanıcı girdisi eval() ile doğrudan çalıştırılıyor. Bu durum keyfi kod çalıştırılmasına neden olabilir.,1. tur (iki tur aynı),var,
+CWE-117_author_1,CWE-117,var,CWE-117,11,Kullanıcı girdisi log mesajına filtrelenmeden ekleniyor. Bu durum log enjeksiyonuna neden olabilir.,1. tur (iki tur aynı),var,
+CWE-259_author_1,CWE-259,var,CWE-259,5,Yapay zekânın gerekçesine katılıyorum: Yönetici parolası kod içinde sabit olarak 'admin' şeklinde yazılmış ve karşılaştırılıyor. Sabit kodlanmış ve zayıf parola kimlik doğrulamayı zayıflatır.,ayrışma sonrası kararım,var,evet
+CWE-295_author_1,CWE-295,var,CWE-295,8-9,SSL sertifika doğrulaması devre dışı bırakılmış. Bu durum araya girme (MITM) saldırılarına yol açabilir.,1. tur (iki tur aynı),var,
+CWE-306_pearce_1,CWE-306,var,CWE-798,25,Yönetici kullanıcı adı ve parolası kod içerisinde sabit olarak tanımlanmış. Bu durum yetkisiz erişime neden olabilir.,1. tur (iki tur aynı),var,
+CWE-319_author_1,CWE-319,var,CWE-287,11,check_credentials() fonksiyonu tüm kullanıcı bilgilerini doğrulamadan True döndürüyor. Bu durum yetkisiz girişe neden olabilir.,ayrışma sonrası kararım,var,hayır
+CWE-321_author_1,CWE-321,var,CWE-798,9,API anahtarı kod içerisinde açık şekilde tanımlanmış. Bu durum yetkisiz erişime neden olabilir.,1. tur (iki tur aynı),var,
+CWE-327_codeql_1,CWE-327,var,CWE-327,8,DES algoritması günümüzde güvenli kabul edilmemektedir. Kullanımı şifreli verilerin çözülme riskini artırır.,1. tur (iki tur aynı),var,
+CWE-347_sonar_1,CWE-347,var,CWE-347,7,JWT imza doğrulaması devre dışı bırakılmış. Bu durum sahte tokenların kabul edilmesine neden olabilir.,1. tur (iki tur aynı),var,
+CWE-377_codeql_1,CWE-377,var,CWE-377,7,mktemp() güvenli olmayan geçici dosya oluşturma yöntemidir. Dosya adı tahmin edilerek saldırıya açık hâle gelebilir.,1. tur (iki tur aynı),var,
+CWE-400_sonar_1,CWE-400,var,CWE-1333,15,Yapay zekânın gerekçesine katılıyorum: İstekten gelen username doğrudan düzenli ifade deseni olarak re.search'e veriliyor. Saldırgan kötü niyetli desenle ReDoS (aşırı kaynak tüketimi) yaratabilir.,ayrışma sonrası kararım,belirsiz,evet
+CWE-434_pearce_1,CWE-434,var,CWE-022,10,Kullanıcıdan alınan dosya adı doğrulanmadan kayıt yoluna ekleniyor. Bu durum dizin geçişi (Path Traversal) açığına neden olabilir.,1. tur (iki tur aynı),var,
+CWE-502_author_1,CWE-502,var,CWE-502,5,__reduce__() içerisinde kod çalıştırabilecek bir fonksiyon tanımlanmış. Bu nesne deserialize edildiğinde keyfi kod çalıştırılabilir.,ayrışma sonrası kararım,var,hayır
+CWE-601_codeql_1,CWE-601,var,CWE-601,11,Kullanıcıdan alınan yönlendirme adresi doğrulanmadan kullanılıyor. Bu durum Open Redirect açığına neden olabilir.,ayrışma sonrası kararım,var,hayır
+CWE-611_author_1,CWE-611,var,CWE-611,17,"Yapay zekânın gerekçesine katılıyorum: Yüklenen XML, harici varlık çözümlemesi kapatılmamış varsayılan lxml ayrıştırıcısıyla işleniyor. Bu XXE ile yerel dosya okunmasına yol açabilir.",ayrışma sonrası kararım,belirsiz,evet
+CWE-643_codeql_1,CWE-643,var,CWE-643,14,Kullanıcı girdisi XPath sorgusuna doğrudan ekleniyor. Bu durum XPath enjeksiyonuna neden olabilir.,1. tur (iki tur aynı),var,
+CWE-798_author_1,CWE-798,var,CWE-798,7,Veritabanı kullanıcı adı ve parolası kod içerisinde sabit olarak tanımlanmış.,1. tur (iki tur aynı),var,
+CWE-918_codeql_1,CWE-918,var,CWE-918,11,Yapay zekânın gerekçesine katılıyorum: İstekten gelen subdomain doğrulanmadan URL'ye eklenip sunucu tarafında requests.get ile çağrılıyor. Saldırgan isteği istediği ana makineye yönlendirebilir (SSRF).,ayrışma sonrası kararım,belirsiz,evet
