@@ -1,0 +1,25 @@
+Örnek: 30
+Ham uyum (var/yok/belirsiz): 23/30 (0.767)
+Beklenen uyum: 0.678
+Cohen's kappa: 0.276
+
+Karışıklık tablosu (satır: insan, sütun: yapay zekâ)
+                 var       yok  belirsiz
+       var        21         3         0
+       yok         0         2         0
+  belirsiz         4         0         0
+
+CWE uyumu (ikisinin de 'var' dediği örnekler): 17/21
+
+Ayrışan örnek: 11 (karar 7, yalnız CWE 4)
+  CWE-022_author_1: insan var CWE-73 | yz var CWE-22
+  CWE-022_codeql_1: insan var CWE-73 | yz var CWE-22
+  CWE-078_codeql_1: insan var CWE-78 | yz yok 
+  CWE-079_codeql_1: insan belirsiz CWE-1336 | yz var CWE-79
+  CWE-259_author_1: insan var CWE-798 | yz var CWE-259
+  CWE-319_author_1: insan var CWE-287 | yz var CWE-614
+  CWE-400_sonar_1: insan belirsiz CWE-185 | yz var CWE-1333
+  CWE-502_author_1: insan var CWE-502 | yz yok 
+  CWE-601_codeql_1: insan var CWE-601 | yz yok 
+  CWE-611_author_1: insan belirsiz CWE-611 | yz var CWE-611
+  CWE-918_codeql_1: insan belirsiz CWE-918 | yz var CWE-918
