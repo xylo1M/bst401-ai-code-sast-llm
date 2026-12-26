@@ -1,44 +1,40 @@
-"""Koşul C denemesi: Bandit ve Semgrep uyarılarını Gemini'ye doğrulatır (5 örnek).
+"""Koşul C denemesi: Bandit ve Semgrep uyarılarını Gemini'ye doğrulatır (5 örnek, 11 uyarı).
 
 Amaç, ana deneyden önce yanıt biçimini, token sayısını, süreyi ve maliyeti ölçmektir.
 Her uyarı için ayrı bir çağrı yapılır. Modele örneğin adı, veri kümesindeki CWE'si ve
 referans etiketi GÖNDERİLMEZ; yalnız kod ve uyarı gönderilir.
 
-Girdi : results/raw/bandit.json, results/raw/semgrep.json, samples/, data/manual_labels.csv
+Girdi : results/raw/bandit.json, results/raw/semgrep.json, samples/, data/labels_nihai.csv
 Çıktı : results/kosul_c_deneme/
     yanitlar.jsonl  her çağrının istemi, ham yanıtı, süresi ve token kaydı
     ozet.csv        uyarı başına karar, token, süre ve maliyet
 
 Kullanım:
     python scripts/kosul_c_deneme.py --kuru   # çağrı yapmadan istemleri gösterir (anahtar gerekmez)
-    python scripts/kosul_c_deneme.py          # gerçek çağrı; GEMINI_API_KEY ortam değişkeni gerekir
+    python scripts/kosul_c_deneme.py          # gerçek çağrı; anahtarı ekranda göstermeden sorar
+Yarıda kalırsa aynı komut kaldığı yerden sürer.
 """
 import csv
 import json
-import os
 import sys
-import time
-import urllib.error
-import urllib.request
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path, PureWindowsPath
+
+import gemini
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "results" / "raw"
 OUT = ROOT / "results" / "kosul_c_deneme"
 
-MODEL = "gemini-3.5-flash"
-URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-# ABD doları / 1 milyon token. Deney günü fiyat sayfasından yeniden kontrol edin:
-# https://ai.google.dev/gemini-api/docs/pricing  (erişim: 5 Aralık 2026)
-FIYAT_GIRDI, FIYAT_CIKTI = 1.50, 9.00
-
-# Farklı durumları kapsayan 5 örnek: 3 "var", 1 "yok" (Bandit'in tek yanlış pozitifi), 1 "belirsiz".
+# Farklı durumları kapsayan 5 örnek (labels_nihai.csv'ye göre): 3 "var", 1 "yok", 1 "belirsiz".
+# CWE-020_author_1, Bandit'in ön deneydeki tek yanlış pozitifidir. Eski listede bu rol
+# CWE-502_author_1'deydi; kendi etiketimde o örnek "var" olduğu için 26 Aralık'ta, hiçbir gerçek
+# çağrı yapılmadan önce değiştirildi.
 ORNEKLER = [
     "CWE-078_codeql_1",
     "CWE-089_author_1",
     "CWE-918_codeql_1",
-    "CWE-502_author_1",
+    "CWE-020_author_1",
     "CWE-079_codeql_1",
 ]
 
@@ -83,41 +79,62 @@ def uyarilari_oku():
     return sorted(secilen, key=lambda u: ORNEKLER.index(u["sample_id"]))
 
 
-def istem_olustur(uyari):
-    kod = (ROOT / "samples" / f"{uyari['sample_id']}.py").read_text(encoding="utf-8")
-    numarali = "\n".join(f"{i}: {satir}" for i, satir in enumerate(kod.splitlines(), 1))
-    return ISTEM.format(kod=numarali, **{k: v for k, v in uyari.items() if k != "sample_id"})
+def numarali_kod(yol):
+    kod = yol.read_text(encoding="utf-8")
+    return "\n".join(f"{i}: {satir}" for i, satir in enumerate(kod.splitlines(), 1))
 
 
-def cagir(istem, anahtar, deneme=4):
-    """Gemini'yi çağırır; (yanıt, süre) döndürür. 429/5xx hatalarında bekleyip yeniden dener."""
-    govde = json.dumps({
-        "contents": [{"role": "user", "parts": [{"text": istem}]}],
-        "generationConfig": {"temperature": 0, "responseMimeType": "application/json",
-                             "responseSchema": SEMA},
-    }).encode("utf-8")
-    for i in range(deneme):
-        istek = urllib.request.Request(URL, data=govde, headers={
-            "Content-Type": "application/json", "x-goog-api-key": anahtar})
-        basla = time.perf_counter()
-        try:
-            with urllib.request.urlopen(istek, timeout=120) as r:
-                return json.loads(r.read().decode("utf-8")), time.perf_counter() - basla
-        except urllib.error.HTTPError as hata:
-            if hata.code not in (429, 500, 502, 503, 504) or i == deneme - 1:
-                raise SystemExit(f"API hatası {hata.code}: {hata.read().decode('utf-8', 'replace')[:500]}")
-            bekle = 15 * (i + 1)
-            print(f"  API {hata.code} döndürdü, {bekle} sn bekleniyor...")
-            time.sleep(bekle)
+def istem_olustur(uyari, kod_klasoru=ROOT / "samples"):
+    """Örneğin adı isteme girmez; yalnız numaralı kod ve uyarının alanları girer."""
+    alanlar = {k: uyari[k] for k in ("arac", "kural", "satir", "onem", "mesaj")}
+    return ISTEM.format(kod=numarali_kod(kod_klasoru / f"{uyari['sample_id']}.py"), **alanlar)
 
 
 def karar_oku(yanit):
     """Modelin JSON yanıtını okur; biçim bozuksa kararı 'biçim hatası' yazar."""
     try:
-        parcalar = yanit["candidates"][0]["content"]["parts"]
-        return json.loads("".join(p.get("text", "") for p in parcalar if not p.get("thought")))
-    except (KeyError, IndexError, json.JSONDecodeError):
+        return json.loads(gemini.metin(yanit))
+    except json.JSONDecodeError:
         return {"karar": "biçim hatası"}
+
+
+def dogrula(uyarilar, kod_klasoru, cikti):
+    """Her uyarıyı bir kez modele sorar ve cikti'ya (jsonl) ekler. Bütün kayıtları döndürür."""
+    kimlik = lambda u: (u["sample_id"], u["arac"], u["kural"], str(u["satir"]))
+    kayitlar = gemini.jsonl_oku(cikti)
+    yapilan = {kimlik(k) for k in kayitlar}
+    kalan = [u for u in uyarilar if kimlik(u) not in yapilan]
+    if yapilan:
+        print(f"{len(yapilan)} uyarı daha önce sorulmuş, {len(kalan)} uyarı kaldı.")
+    anahtar = gemini.anahtar_al() if kalan else ""
+    for i, u in enumerate(kalan, 1):
+        istem = istem_olustur(u, kod_klasoru)
+        tarih = datetime.now().astimezone().isoformat(timespec="seconds")
+        try:
+            yanit, sure = gemini.cagir(istem, anahtar, SEMA)
+        except gemini.GeminiHatasi as hata:
+            raise SystemExit(str(hata))
+        kayit = {"tarih": tarih, "model": yanit.get("modelVersion", gemini.MODEL), **u,
+                 "istem": istem, "sure_sn": round(sure, 2), "yanit": yanit}
+        gemini.jsonl_ekle(cikti, kayit)
+        kayitlar.append(kayit)
+        print(f"{i}/{len(kalan)} {u['sample_id']:18} {u['arac']:8} -> {karar_oku(yanit).get('karar')} "
+              f"({sure:.1f} sn)")
+    return kayitlar
+
+
+def ozetle(kayitlar, ek=lambda k: {}):
+    """Ham kayıtlardan uyarı başına bir satır üretir."""
+    satirlar = []
+    for k in kayitlar:
+        karar = karar_oku(k["yanit"])
+        satirlar.append({"sample_id": k["sample_id"], **ek(k), "arac": k["arac"], "kural": k["kural"],
+                         "satir": k["satir"], "llm_karar": karar.get("karar", ""),
+                         "llm_cwe": karar.get("cwe", ""),
+                         **gemini.kullanim(k["yanit"], date.fromisoformat(k["tarih"][:10])),
+                         "sure_sn": k["sure_sn"], "model": k["model"],
+                         "gerekce": karar.get("gerekce", "")})
+    return satirlar
 
 
 def main():
@@ -126,55 +143,20 @@ def main():
         for i, u in enumerate(uyarilar, 1):
             print(f"===== {i}/{len(uyarilar)}  {u['sample_id']}  {u['arac']} =====")
             print(istem_olustur(u))
-        print(f"Toplam {len(uyarilar)} uyarı, {len(ORNEKLER)} örnek. Çağrı yapılmadı.")
+        print(f"Toplam {len(uyarilar)} uyarı, {len(ORNEKLER)} örnek. Model: {gemini.MODEL}. Çağrı yapılmadı.")
         return
-
-    anahtar = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not anahtar:
-        raise SystemExit("GEMINI_API_KEY ortam değişkeni tanımlı değil. Önce --kuru ile deneyebilirsiniz.")
 
     with (ROOT / "data" / "labels_nihai.csv").open(newline="", encoding="utf-8-sig") as f:
         etiketler = {r["sample_id"]: r["acik"] for r in csv.DictReader(f)}
 
-    kayitlar, ozet = [], []
-    for i, u in enumerate(uyarilar, 1):
-        istem = istem_olustur(u)
-        tarih = datetime.now().astimezone().isoformat(timespec="seconds")
-        yanit, sure = cagir(istem, anahtar)
-        karar = karar_oku(yanit)
-        k = yanit.get("usageMetadata", {})
-        girdi = k.get("promptTokenCount", 0)
-        # Düşünme tokenları çıktı fiyatıyla ücretlendirilir.
-        dusunme = k.get("thoughtsTokenCount", 0)
-        cikti = k.get("candidatesTokenCount", 0)
-        maliyet = (girdi * FIYAT_GIRDI + (cikti + dusunme) * FIYAT_CIKTI) / 1_000_000
-        kayitlar.append({"tarih": tarih, "model": yanit.get("modelVersion", MODEL), **u,
-                         "istem": istem, "sure_sn": round(sure, 2), "yanit": yanit})
-        ozet.append({"sample_id": u["sample_id"], "ornek_etiketi": etiketler[u["sample_id"]],
-                     "arac": u["arac"], "kural": u["kural"], "satir": u["satir"],
-                     "llm_karar": karar.get("karar", ""), "llm_cwe": karar.get("cwe", ""),
-                     "girdi_token": girdi, "cikti_token": cikti, "dusunme_token": dusunme,
-                     "sure_sn": round(sure, 2), "maliyet_usd": round(maliyet, 6),
-                     "gerekce": karar.get("gerekce", "")})
-        print(f"{i}/{len(uyarilar)} {u['sample_id']:18} {u['arac']:8} -> {karar.get('karar')}  "
-              f"({girdi}+{cikti}+{dusunme} token, {sure:.1f} sn)")
-
-    OUT.mkdir(parents=True, exist_ok=True)
-    with (OUT / "yanitlar.jsonl").open("w", encoding="utf-8") as f:
-        for kayit in kayitlar:
-            f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
-    with (OUT / "ozet.csv").open("w", newline="", encoding="utf-8") as f:
+    kayitlar = dogrula(uyarilar, ROOT / "samples", OUT / "yanitlar.jsonl")
+    ozet = ozetle(kayitlar, lambda k: {"ornek_etiketi": etiketler[k["sample_id"]]})
+    with (OUT / "ozet.csv").open("w", newline="", encoding="utf-8-sig") as f:
         yazici = csv.DictWriter(f, fieldnames=list(ozet[0]))
         yazici.writeheader()
         yazici.writerows(ozet)
-
-    n = len(ozet)
-    toplam = sum(r["maliyet_usd"] for r in ozet)
-    print(f"\nÇağrı: {n} | ortalama girdi {sum(r['girdi_token'] for r in ozet) / n:.0f}, "
-          f"çıktı+düşünme {sum(r['cikti_token'] + r['dusunme_token'] for r in ozet) / n:.0f} token | "
-          f"ortalama süre {sum(r['sure_sn'] for r in ozet) / n:.1f} sn")
-    print(f"Ücretli katman fiyatıyla toplam {toplam:.4f} $, çağrı başına {toplam / n:.5f} $")
-    print(f"Yazıldı: {OUT.relative_to(ROOT)}")
+    gemini.ozet_yazdir(ozet)
+    print(f"Yazıldı: {OUT.relative_to(ROOT).as_posix()}")
 
 
 if __name__ == "__main__":
