@@ -1,0 +1,9 @@
+{
+  "depo": "semgrep/semgrep-rules",
+  "commit": "bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3",
+  "commit_tarihi": "2026-12-14",
+  "kapsam": "python/ klasörü, metadata.category = security",
+  "kaynak_dosya_sayisi": 337,
+  "kural_sayisi": 269,
+  "sha256": "50104cd1235ac2b7642876c6f23bff367494a9981bc6ab37939799fc5fdfe88e"
+}
