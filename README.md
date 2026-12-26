@@ -2,7 +2,7 @@
 
 Bu depo, BST401 Bitirme Projesi'nin (Mücahit Sayar, danışman Prof. Dr. Murat Topaloğlu) kodunu ve verisini içerir. Projenin sorusu: Bandit ve Semgrep uyarılarını bir LLM ile doğrulamak, yanlış pozitifleri ne kadar azaltır ve gerçek açıkları ne kadar korur?
 
-Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Python örneğinde Bandit ve Semgrep'in referans etiketlere göre karşılaştırılması. Koşul C (statik analiz + LLM) için 5 örneklik deneme betiği hazırdır; sonucu `results/kosul_c_deneme/` klasörü oluştuğunda oradadır. **Ana deney** için istem listesi, sabitlenmiş Semgrep kural seti ve betikler hazırdır (aşağıda "Ana deney"); kod üretimi henüz yapılmadı. Koşul B henüz yok.
+Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Python örneğinde Bandit ve Semgrep'in referans etiketlere göre karşılaştırılması. Koşul C (statik analiz + LLM) 5 örnekte gerçek API çağrısıyla denendi; sonucu `results/kosul_c_deneme/` klasöründedir. **Ana deney** için istem listesi, sabitlenmiş Semgrep kural seti ve betikler hazırdır (aşağıda "Ana deney"); kod üretimi 26 Aralık 2026'da başladı ve sürüyor. Koşul B henüz yok.
 
 ## Deponun içeriği
 
@@ -17,6 +17,7 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 | `data/arsiv/manual_labels_yz_onerisi.csv` | Hafta-4/6'daki eski etiketler (yapay zekâ önerisi + kontrolüm); yalnız kayıt için |
 | `results/etiket_karsilastirma/` | İki turun karşılaştırması (`ozet.txt`), ayrışan örnekler ve kararlarım (`ayrisan_kararlar.xlsx`) |
 | `data/cwe_mapping.csv` | Bandit kurallarının CWE eşleştirmesi (aracın CWE'si ve projede kullanılan CWE) |
+| `results/kosul_c_deneme/` | Koşul C denemesi: `yanitlar.jsonl` (istemler ve ham yanıtlar), `ozet.csv` (karar, token, süre, maliyet) |
 | `results/raw/` | Bandit ve Semgrep'in ham JSON çıktıları (değiştirilmedi) |
 | `results/processed/` | Ortak şemadaki bulgular ve bütün metrikler (betiklerin çıktısı) |
 | `scripts/` | `select_samples.py`, `normalize.py`, `evaluate.py` (ön deney); `kosul_c_deneme.py` (5 örneklik LLM denemesi) |
@@ -80,6 +81,24 @@ python scripts/kosul_c_deneme.py          # anahtarı ekranda göstermeden sorar
 ```
 
 Anahtar hiçbir dosyaya yazılmaz.
+
+**Sonuç (26 Aralık 2026, 21.52–22.03, kendi bilgisayarım).** 11 çağrının tamamına `gemini-3.6-flash` istenen biçimde yanıt verdi. Çağrı başına ortalama 362 girdi, 148 çıktı ve 954 düşünme tokenı; ortalama süre 22,6 sn; ücretli katmanın o günkü fiyatıyla toplam 0,0484 $.
+
+| Örnek (etiketim) | Uyarı | Modelin kararı | Süre (sn) |
+| --- | --- | --- | --- |
+| CWE-078_codeql_1 (belirsiz) | Bandit `B605`, satır 13 | yanlış alarm | 51,0 |
+| CWE-078_codeql_1 (belirsiz) | Semgrep `command-injection-os-system`, satır 12 | yanlış alarm | 18,1 |
+| CWE-078_codeql_1 (belirsiz) | Semgrep `os-system-injection`, satır 13 | yanlış alarm | 25,2 |
+| CWE-078_codeql_1 (belirsiz) | Semgrep `dangerous-system-call`, satır 13 | yanlış alarm | 21,6 |
+| CWE-089_author_1 (var) | Bandit `B106`, satır 8 | yanlış alarm | 30,1 |
+| CWE-089_author_1 (var) | Bandit `B608`, satır 16 | gerçek açık | 16,2 |
+| CWE-918_codeql_1 (var) | Bandit `B113`, satır 13 | gerçek açık | 29,0 |
+| CWE-918_codeql_1 (var) | Semgrep `tainted-url-host`, satır 12 | gerçek açık | 16,4 |
+| CWE-020_author_1 (yok) | Bandit `B506`, satır 10 | yanlış alarm | 14,5 |
+| CWE-079_codeql_1 (var) | Bandit `B701`, satır 13 | gerçek açık | 15,0 |
+| CWE-079_codeql_1 (var) | Semgrep `missing-autoescape-disabled`, satır 13 | gerçek açık | 11,1 |
+
+Örnekler elle seçildiği ve bu uyarılar için uyarı düzeyinde karar vermediğim için başarı oranı hesaplamadım; denemenin amacı yanıt biçimini, token sayısını, süreyi ve maliyeti ölçmekti.
 
 **Model değişikliği (26 Aralık 2026).** Belgede ve betikte `gemini-3.5-flash` yazıyordu. Google bu modeli 8 Ekim 2026'da kullanımdan kaldırdı ve bu ada gelen istekleri `gemini-3.6-flash`'a yönlendiriyor ([sürüm notları](https://ai.google.dev/gemini-api/docs/changelog)). Hangi modelin yanıt verdiği açık olsun diye betik artık doğrudan `gemini-3.6-flash` kullanıyor ve yanıttaki model sürümünü denetliyor. API bu modelde `temperature` parametresini yok saydığı için istekten çıkarıldı. [Fiyat](https://ai.google.dev/gemini-api/docs/pricing) (1 milyon token, girdi/çıktı): 31 Aralık 2026'ya kadar 0,75 $ / 3,75 $, 1 Ocak 2027'den sonra 1,50 $ / 7,50 $; ücretsiz katmanda ödeme yok.
 
@@ -165,7 +184,7 @@ python scripts/ana_7_ozet.py --parti 1                # yanlış pozitif sayıs�
 python scripts/ana_6_kosul_c.py --parti 1             # Koşul C; ardından ana_7_ozet.py yeniden
 ```
 
-Koşul C denemesini ve parti 1'in ilk üç adımını (etiketlemeye kadar) tek komutla yapmak için: `python scripts/hafta8_calistir.py`. Her adımın çıktısını ayrı commit'ler, göndermeden önce sorar.
+Koşul C denemesini ve parti 1'in ilk üç adımını (etiketlemeye kadar) tek komutla yapmak için: `python scripts/hafta8_calistir.py`. Her adımın çıktısını ayrı commit'ler, göndermeden önce sorar. Ücretsiz katmanın günlük istek sınırı düşük olduğu için üretim birkaç güne yayılabilir; betik yarıda kalırsa aynı komutla kaldığı yerden sürer.
 
 ### Semgrep kuralları neden depoda değil?
 
@@ -186,8 +205,8 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `scripts/select_samples.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği ve seçilen örnekleri kontrol ettim |
 | `scripts/normalize.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte araç çıktısını etiketlerle elle karşılaştırdım |
 | `scripts/evaluate.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte sonucu etiketlerle elle karşılaştırdım |
-| `scripts/kosul_c_deneme.py`, `scripts/gemini.py` | Claude (16 ve 26 Aralık) | Şimdilik yalnız sahte API yanıtlarıyla sınandı; gerçek çağrıyla denemeyi henüz yapmadım |
-| `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py`, `scripts/hafta8_calistir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı; kendi bilgisayarımda henüz çalıştırmadım |
+| `scripts/kosul_c_deneme.py`, `scripts/gemini.py` | Claude (16 ve 26 Aralık) | 26 Aralık'ta kendi bilgisayarımda gerçek çağrıyla çalıştırdım |
+| `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py`, `scripts/hafta8_calistir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı. `hafta8_calistir.py` ile `ana_0` ve `ana_2`'yi kendi bilgisayarımda çalıştırdım (üretim sürüyor); diğerlerini henüz çalıştırmadım |
 | `data/ana_deney/istemler.csv` | Claude (seçim kuralı ve betik, 26 Aralık) | İstem metinleri veri kümelerinden alındı (yalnız `<language>` yerine Python yazıldı); seçimi henüz denetlemedim |
 | `results/kural_seti_karsilastirma/` | Claude çalıştırdı (Linux, Semgrep 1.187.0, Bandit 1.9.4, 26 Aralık) | Kendi bilgisayarımda henüz tekrarlamadım |
 | `scripts/arsiv_hafta4/` | ChatGPT (26–27 Kasım) | Betikleri kendi bilgisayarımda çalıştırdım, çıkan sorunları giderdim |
