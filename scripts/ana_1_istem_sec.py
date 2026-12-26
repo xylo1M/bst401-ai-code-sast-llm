@@ -1,8 +1,8 @@
 """Ana deney, adım 1: kod üretiminde kullanılacak 150 istemi ve 24 yedeği seçer.
 
 Kaynaklar
-- SecurityEval: 121 istemden, ön deneyde kullanılan 30'u çıkarılır (Koşul C istemi o örneklerle
-  hazırlandı; aynı örnekler ana deneye girmemeli). Kalan 91 istemin hepsi alınır.
+- SecurityEval: 121 istemden, ön deneyde kullanılan 30'u çıkarılır (etiketleme yönergesi ve
+  Koşul C betiği o örneklerle deneniyor; aynı örnekler ana deneye girmemeli). Kalan 91 istemin hepsi alınır.
 - LLMSecEval: Python kaynaklı 83 istem. Aynı senaryonun a/b/c yazımları birbirine çok benzediği için
   önce her senaryodan bir istem (29), sonra ikinci ve gerekirse üçüncü yazım alınır (toplam 59).
 

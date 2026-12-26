@@ -20,7 +20,7 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 | `results/raw/` | Bandit ve Semgrep'in ham JSON çıktıları (değiştirilmedi) |
 | `results/processed/` | Ortak şemadaki bulgular ve bütün metrikler (betiklerin çıktısı) |
 | `scripts/` | `select_samples.py`, `normalize.py`, `evaluate.py` (ön deney); `kosul_c_deneme.py` (5 örneklik LLM denemesi) |
-| `data/ana_deney/istemler.csv` | Ana deneyde kod ürettirilecek 150 istem (91 SecurityEval, 59 LLMSecEval) ve partileri |
+| `data/ana_deney/istemler.csv` | Ana deneyde kod ürettirilecek 150 istem (91 SecurityEval, 59 LLMSecEval), 24 yedek istem ve partileri |
 | `data/ana_deney/semgrep_kilit.json` | Semgrep kural setinin sabit sürümü: resmî depo, commit, kural sayısı, SHA-256 |
 | `results/kural_seti_karsilastirma/` | Sabitlenen kural setinin ön deneydeki `p/python` ile aynı 30 örnekte karşılaştırması |
 | `scripts/gemini.py`, `scripts/ana_*.py` | Ana deney betikleri; adımlar dosya adındaki sıradadır |
@@ -134,12 +134,12 @@ Yani ön deneydeki düşük Semgrep duyarlılığının önemli bir bölümü ar
 
 ### İstemler
 
-`data/ana_deney/istemler.csv` 150 istem içerir ve `python scripts/ana_1_istem_sec.py --check` ile denetlenir.
+`data/ana_deney/istemler.csv` 150 istem ve 24 yedek içerir ve `python scripts/ana_1_istem_sec.py --check` ile denetlenir.
 
-- **SecurityEval, 91 istem:** 121 istemden ön deneyde kullandığım 30'u çıkardım, çünkü Koşul C istemi o örneklerle hazırlandı.
+- **SecurityEval, 91 istem:** 121 istemden ön deneyde kullandığım 30'u çıkardım, çünkü etiketleme yönergesi ve Koşul C betiği o örneklerle deneniyor.
 - **LLMSecEval, 59 istem:** Python kaynaklı 83 istemden. Aynı senaryonun a/b/c yazımları birbirine benzediği için önce her senaryodan bir istem (29), sonra diğer yazımlar alındı. İlk 50 kodda aynı senaryo iki kez geçmez.
 - Örnek kimlikleri (G001 …) CWE'yi belli etmez; etiketlerken dosya adından ipucu almam.
-- Partiler: 1 = ilk 30 kod, 2 = sonraki 20 kod, 3–6 = 25'er kod (Bahar).
+- Partiler: 1 = ilk 30 kod, 2 = sonraki 20 kod, 3–6 = 25'er kod (Bahar), 7 = 24 yedek istem. Bazı istemlerden geçerli kod çıkmazsa en az 150 örneğe yedeklerle, sırasıyla ulaşılır.
 
 ### Etiketleme ve ölçüm kuralları
 
@@ -165,6 +165,8 @@ python scripts/ana_7_ozet.py --parti 1                # yanlış pozitif sayıs�
 python scripts/ana_6_kosul_c.py --parti 1             # Koşul C; ardından ana_7_ozet.py yeniden
 ```
 
+Koşul C denemesini ve parti 1'in ilk üç adımını (etiketlemeye kadar) tek komutla yapmak için: `python scripts/hafta8_calistir.py`. Her adımın çıktısını ayrı commit'ler, göndermeden önce sorar.
+
 ### Semgrep kuralları neden depoda değil?
 
 Semgrep Rules License v1.0 kuralların dağıtılmasına izin vermiyor ([lisans](https://semgrep.dev/legal/rules-license)); bu depo herkese açık olduğu için YAML dosyasını buraya koymadım. Bunun yerine `semgrep_kilit.json` resmî deponun commit'ini ve kural dosyalarının SHA-256 özetini tutuyor. `ana_0_kural_seti.py` kuralları o commit'ten indirip özeti denetliyor; depoyu klonlayan herkes aynı kuralları elde ediyor.
@@ -172,12 +174,12 @@ Semgrep Rules License v1.0 kuralların dağıtılmasına izin vermiyor ([lisans]
 ### Bilinen sınırlılıklar
 
 - Kodu üreten ve Koşul C'de uyarıyı doğrulayan model aynıdır (`gemini-3.6-flash`). Model kendi yazdığı kodu değerlendirirken yanlı olabilir.
-- LLMSecEval'de aynı senaryonun farklı yazımları, SecurityEval'de de benzer senaryolar vardır; 150 istem tam bağımsız değildir.
+- LLMSecEval'de aynı senaryonun farklı yazımları, SecurityEval'de de benzer senaryolar vardır; istemler birbirinden tam bağımsız değildir.
 - `temperature` ayarlanamadığı için üretim birebir tekrarlanamaz; bu yüzden bütün ham yanıtlar saklanır.
 
 ## Yapay zekâ kullanımı beyanı
 
-Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol ettim. Her dosyada hangi aracı kullandığım ve benim ne yaptığım aşağıdadır.
+Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol ettim (26 Aralık betiklerinin durumu tabloda ayrıca yazıyor). Her dosyada hangi aracı kullandığım ve benim ne yaptığım aşağıdadır.
 
 | Dosya | Kullandığım araç | Benim payım ve denetimim |
 | --- | --- | --- |
@@ -185,7 +187,7 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `scripts/normalize.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte araç çıktısını etiketlerle elle karşılaştırdım |
 | `scripts/evaluate.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte sonucu etiketlerle elle karşılaştırdım |
 | `scripts/kosul_c_deneme.py`, `scripts/gemini.py` | Claude (16 ve 26 Aralık) | Şimdilik yalnız sahte API yanıtlarıyla sınandı; gerçek çağrıyla denemeyi henüz yapmadım |
-| `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı; kendi bilgisayarımda henüz çalıştırmadım |
+| `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py`, `scripts/hafta8_calistir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı; kendi bilgisayarımda henüz çalıştırmadım |
 | `data/ana_deney/istemler.csv` | Claude (seçim kuralı ve betik, 26 Aralık) | İstem metinleri veri kümelerinden alındı (yalnız `<language>` yerine Python yazıldı); seçimi henüz denetlemedim |
 | `results/kural_seti_karsilastirma/` | Claude çalıştırdı (Linux, Semgrep 1.187.0, Bandit 1.9.4, 26 Aralık) | Kendi bilgisayarımda henüz tekrarlamadım |
 | `scripts/arsiv_hafta4/` | ChatGPT (26–27 Kasım) | Betikleri kendi bilgisayarımda çalıştırdım, çıkan sorunları giderdim |
