@@ -4,19 +4,21 @@ Girdi : data/labels_insan.csv, data/labels_yz.csv  (sütunlar: sample_id, acik, 
 Çıktı : results/etiket_karsilastirma/ozet.txt
         results/etiket_karsilastirma/ayrisanlar.csv  (her ayrışma için nihai karar ve gerekçe sütunları boş gelir)
 
-Kullanım: python scripts/karsilastir.py
+Kullanım: python scripts/karsilastir.py             # ön deney
+          python scripts/karsilastir.py --parti 1   # ana deney partisi
+              girdi data/ana_deney/parti1/, çıktı results/ana_deney/parti1/etiket_karsilastirma/
 """
+import argparse
 import csv
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "etiket_karsilastirma"
 SINIFLAR = ["var", "yok", "belirsiz"]
 
 
-def oku(ad):
-    with (ROOT / "data" / ad).open(newline="", encoding="utf-8-sig") as f:
+def oku(yol):
+    with yol.open(newline="", encoding="utf-8-sig") as f:
         return {r["sample_id"]: r for r in csv.DictReader(f)}
 
 
@@ -36,7 +38,14 @@ def kappa(a, b):
 
 
 def main():
-    insan, yz = oku("labels_insan.csv"), oku("labels_yz.csv")
+    p = argparse.ArgumentParser()
+    p.add_argument("--parti", type=int, help="ana deney partisi; verilmezse ön deney")
+    parti = p.parse_args().parti
+    girdi, OUT = ROOT / "data", ROOT / "results" / "etiket_karsilastirma"
+    if parti:
+        girdi = ROOT / "data" / "ana_deney" / f"parti{parti}"
+        OUT = ROOT / "results" / "ana_deney" / f"parti{parti}" / "etiket_karsilastirma"
+    insan, yz = oku(girdi / "labels_insan.csv"), oku(girdi / "labels_yz.csv")
     if set(insan) != set(yz):
         raise SystemExit(f"Örnek kümeleri farklı: {sorted(set(insan) ^ set(yz))}")
     ids = sorted(insan)
