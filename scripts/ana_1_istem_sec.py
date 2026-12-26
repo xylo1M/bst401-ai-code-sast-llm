@@ -1,4 +1,4 @@
-"""Ana deney, adım 1: kod üretiminde kullanılacak 150 istemi seçer.
+"""Ana deney, adım 1: kod üretiminde kullanılacak 150 istemi ve 24 yedeği seçer.
 
 Kaynaklar
 - SecurityEval: 121 istemden, ön deneyde kullanılan 30'u çıkarılır (Koşul C istemi o örneklerle
@@ -9,7 +9,8 @@ Kaynaklar
 Sıra sabit tohumla (401) karıştırılır. Örnek kimlikleri (G001 ...) CWE'yi belli etmez; etiketlerken
 dosya adından ipucu alınmaz. Etiketleme bitene kadar istemler.csv açılmamalıdır.
 
-Partiler: 1 = ilk 30 kod, 2 = sonraki 20 kod (toplam 50), 3-6 = 25'er kod (Bahar).
+Partiler: 1 = ilk 30 kod, 2 = sonraki 20 kod (toplam 50), 3-6 = 25'er kod (Bahar), 7 = 24 yedek istem.
+Yedekler, bazı istemlerden geçerli kod çıkmazsa en az 150 örneğe ulaşmak için, sırasıyla kullanılır.
 İlk 50 kodda 30 SecurityEval ve 20 LLMSecEval istemi vardır.
 
 Kullanım: python scripts/ana_1_istem_sec.py [--check]
@@ -26,7 +27,7 @@ from ana_ortak import ISTEMLER, ROOT, VERI, csv_oku, csv_yaz, goster
 TOHUM = 401
 HEDEF = 150
 ILK_SE, ILK_LLM = 30, 20
-PARTI_SONU = [30, 50, 75, 100, 125, 150]
+PARTI_SONU = [30, 50, 75, 100, 125, 150, 174]
 
 
 def cwe(x):
@@ -60,7 +61,8 @@ def sec():
     se, katmanlar = securityeval(), llmseceval()
     for liste in (se, *katmanlar):
         rnd.shuffle(liste)
-    llm = [r for katman in katmanlar for r in katman][:HEDEF - len(se)]
+    llm = [r for katman in katmanlar for r in katman]
+    llm, yedek = llm[:HEDEF - len(se)], llm[HEDEF - len(se):]
     ilk, kalan = [], se[ILK_SE:] + llm[ILK_LLM:]
     # İlk 30 ve sonraki 20 kodda iki kaynağın oranı aynı olsun (18+12, 12+8).
     for a, b, c, d in ((0, 18, 0, 12), (18, 30, 12, 20)):
@@ -69,7 +71,7 @@ def sec():
         ilk += blok
     rnd.shuffle(kalan)
     sonuc = []
-    for i, r in enumerate(ilk + kalan, 1):
+    for i, r in enumerate(ilk + kalan + yedek, 1):
         parti = next(p for p, son in enumerate(PARTI_SONU, 1) if i <= son)
         sonuc.append({"sample_id": f"G{i:03d}", "parti": parti, **r})
     return sonuc
