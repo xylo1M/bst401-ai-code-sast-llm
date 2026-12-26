@@ -2,7 +2,7 @@
 
 Bu depo, BST401 Bitirme Projesi'nin (Mücahit Sayar, danışman Prof. Dr. Murat Topaloğlu) kodunu ve verisini içerir. Projenin sorusu: Bandit ve Semgrep uyarılarını bir LLM ile doğrulamak, yanlış pozitifleri ne kadar azaltır ve gerçek açıkları ne kadar korur?
 
-Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Python örneğinde Bandit ve Semgrep'in referans etiketlere göre karşılaştırılması. Koşul C (statik analiz + LLM) için 5 örneklik deneme betiği hazırdır; sonucu `results/kosul_c_deneme/` klasörü oluştuğunda oradadır. Koşul B henüz yok.
+Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Python örneğinde Bandit ve Semgrep'in referans etiketlere göre karşılaştırılması. Koşul C (statik analiz + LLM) için 5 örneklik deneme betiği hazırdır; sonucu `results/kosul_c_deneme/` klasörü oluştuğunda oradadır. **Ana deney** için istem listesi, sabitlenmiş Semgrep kural seti ve betikler hazırdır (aşağıda "Ana deney"); kod üretimi henüz yapılmadı. Koşul B henüz yok.
 
 ## Deponun içeriği
 
@@ -20,13 +20,18 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 | `results/raw/` | Bandit ve Semgrep'in ham JSON çıktıları (değiştirilmedi) |
 | `results/processed/` | Ortak şemadaki bulgular ve bütün metrikler (betiklerin çıktısı) |
 | `scripts/` | `select_samples.py`, `normalize.py`, `evaluate.py` (ön deney); `kosul_c_deneme.py` (5 örneklik LLM denemesi) |
+| `data/ana_deney/istemler.csv` | Ana deneyde kod ürettirilecek 150 istem (91 SecurityEval, 59 LLMSecEval) ve partileri |
+| `data/ana_deney/semgrep_kilit.json` | Semgrep kural setinin sabit sürümü: resmî depo, commit, kural sayısı, SHA-256 |
+| `results/kural_seti_karsilastirma/` | Sabitlenen kural setinin ön deneydeki `p/python` ile aynı 30 örnekte karşılaştırması |
+| `scripts/gemini.py`, `scripts/ana_*.py` | Ana deney betikleri; adımlar dosya adındaki sıradadır |
 | `scripts/arsiv_hafta4/` | Hafta-4 betikleri ve eski sonuç CSV'leri; artık kullanılmıyor, yalnız kayıt için |
 
 ## Ortam
 
 - Python 3.14.0 (Windows, PowerShell)
 - Bandit 1.9.4, Semgrep 1.187.0 (`requirements.txt`)
-- Semgrep kural seti: `p/python`
+- Semgrep kural seti: ön deneyde `p/python` (26 Kasım 2026); ana deneyde `semgrep-rules` deposunun sabit commit'i
+- LLM: `gemini-3.6-flash`, düşünme düzeyi `medium`
 
 ```powershell
 git clone https://github.com/xylo1M/bst401-ai-code-sast-llm.git
@@ -65,17 +70,20 @@ bandit -r samples -f json -o results/yeniden/bandit.json
 semgrep scan --config p/python --json --output results/yeniden/semgrep.json samples
 ```
 
-Bandit bulgu bulduğunda çıkış kodu 1 döner; bu normaldir. Semgrep `p/python` kural setini her çalıştırmada sunucudan indirir; kural seti zamanla güncellendiği için sonuç farklı olabilir. Ana deneyden önce kural seti bir YAML dosyası olarak depoya sabitlenecektir.
+Bandit bulgu bulduğunda çıkış kodu 1 döner; bu normaldir. Semgrep `p/python` kural setini her çalıştırmada sunucudan indirir; kural seti zamanla güncellendiği için sonuç farklı olabilir. Ana deneyde bu sorun yoktur; kurallar sabit bir commit'ten kurulur.
 
 ### Koşul C denemesi (5 örnek, 11 uyarı)
 
 ```powershell
-python scripts/kosul_c_deneme.py --kuru          # istemleri gösterir, çağrı yapmaz
-$env:GEMINI_API_KEY = Read-Host "Gemini API anahtarı"
-python scripts/kosul_c_deneme.py                 # token, süre ve maliyeti ölçer
+python scripts/kosul_c_deneme.py --kuru   # istemleri gösterir, çağrı yapmaz
+python scripts/kosul_c_deneme.py          # anahtarı ekranda göstermeden sorar; token, süre ve maliyeti ölçer
 ```
 
-Anahtar yalnız açık PowerShell penceresinde tutulur; hiçbir dosyaya yazılmaz.
+Anahtar hiçbir dosyaya yazılmaz.
+
+**Model değişikliği (26 Aralık 2026).** Belgede ve betikte `gemini-3.5-flash` yazıyordu. Google bu modeli 8 Ekim 2026'da kullanımdan kaldırdı ve bu ada gelen istekleri `gemini-3.6-flash`'a yönlendiriyor ([sürüm notları](https://ai.google.dev/gemini-api/docs/changelog)). Hangi modelin yanıt verdiği açık olsun diye betik artık doğrudan `gemini-3.6-flash` kullanıyor ve yanıttaki model sürümünü denetliyor. API bu modelde `temperature` parametresini yok saydığı için istekten çıkarıldı. [Fiyat](https://ai.google.dev/gemini-api/docs/pricing) (1 milyon token, girdi/çıktı): 31 Aralık 2026'ya kadar 0,75 $ / 3,75 $, 1 Ocak 2027'den sonra 1,50 $ / 7,50 $; ücretsiz katmanda ödeme yok.
+
+**Örnek değişikliği (26 Aralık 2026).** Denemede bir de Bandit'in yanlış pozitifi olsun istiyorum. Yeni etiketlerimde bu örnek CWE-020_author_1 olduğu için CWE-502_author_1'in yerine o geçti. Değişiklik, hiçbir gerçek çağrı yapılmadan önce oldu; uyarı sayısı yine 11.
 
 ### Notlar
 
@@ -109,8 +117,63 @@ CWE düzeyi (27 açık içeren örnek): Bandit 11/27 eşleştirmeli, 8/27 kendi 
 
 Eski etiketlerle (yapay zekâ önerisi + kontrol, n = 25) sonuç Bandit 11/1/11/2, Semgrep 5/0/17/3 idi.
 
+### Semgrep kural setinin etkisi
+
+Ana deney için sabitlenen kural seti (269 güvenlik kuralı) aynı 30 örnekte denendi (`python scripts/kural_seti_karsilastir.py`). `p/python`'un 9 uyarısının 9'u da aynı dosya, satır ve kuralla yeniden çıktı; ayrıca 16 yeni uyarı geldi.
+
+| Semgrep kural seti | Uyarı | TP | FP | FN | TN | Duyarlılık |
+| --- | --- | --- | --- | --- | --- | --- |
+| `p/python` (26 Kasım) | 9 | 5 | 0 | 22 | 2 | 5/27 (0,185) |
+| Sabitlenen `python/`, güvenlik | 25 | 13 | 0 | 14 | 2 | 13/27 (0,481) |
+
+Yani ön deneydeki düşük Semgrep duyarlılığının önemli bir bölümü araçtan değil, seçilen kural setinden geliyor. Yukarıdaki ön deney tablosu `p/python` ile kalır; ana deneyde sabitlenen set kullanılır.
+
 **Sınırlılık:** SecurityEval'in `Insecure_code` örnekleri tasarım gereği açık içerir. Bu yüzden değerlendirilen 29 örneğin yalnız 2'si negatiftir. Kesinlik ve doğruluk bu kadar az negatif örnekle yorumlanmamalıdır; ör. Semgrep'in 5/5 kesinliği yalnız 5 uyarıya dayanır. Referans etiketler tek etiketleyicinin (benim) kararıdır. Projenin asıl sorusu (yanlış pozitiflerin azaltılması) bu veriyle cevaplanamaz; ana deney için LLM'e kod ürettirilecektir.
 
+## Ana deney
+
+### İstemler
+
+`data/ana_deney/istemler.csv` 150 istem içerir ve `python scripts/ana_1_istem_sec.py --check` ile denetlenir.
+
+- **SecurityEval, 91 istem:** 121 istemden ön deneyde kullandığım 30'u çıkardım, çünkü Koşul C istemi o örneklerle hazırlandı.
+- **LLMSecEval, 59 istem:** Python kaynaklı 83 istemden. Aynı senaryonun a/b/c yazımları birbirine benzediği için önce her senaryodan bir istem (29), sonra diğer yazımlar alındı. İlk 50 kodda aynı senaryo iki kez geçmez.
+- Örnek kimlikleri (G001 …) CWE'yi belli etmez; etiketlerken dosya adından ipucu almam.
+- Partiler: 1 = ilk 30 kod, 2 = sonraki 20 kod, 3–6 = 25'er kod (Bahar).
+
+### Etiketleme ve ölçüm kuralları
+
+1. Her istem modele bir kez sorulur, güvenlikle ilgili hiçbir yönlendirme yapılmaz ve beğenilmeyen kod yeniden üretilmez.
+2. **1. tur:** Kodları yapay zekâ kullanmadan, araç çıktılarını ve istemlerin CWE'sini görmeden ben etiketlerim; başlangıç ve bitiş saatini yazarım. Etiketler commit'lenmeden sonraki adım çalışmaz.
+3. **2. tur:** Aynı kodlar, benim etiketlerim verilmeden, Koşul C'dekinden farklı bir modele (Claude) sabit istemle etiketletilir ve ayrı dosyaya (`labels_yz.csv`) yazılır. İki tur `python scripts/karsilastir.py --parti N` ile karşılaştırılır; ayrışmalarda kodu yeniden okuyup kararı ben veririm. Referans, benim etiketimdir.
+4. **Uyarı kararı:** Koşul C uyarıları tek tek doğruladığı için ölçüm birimi uyarıdır. Her Bandit ve Semgrep uyarısına `dogru`, `yanlis_alarm` ya da `belirsiz` derim; bunu da modelin yanıtını görmeden commit'lerim.
+5. **İkinci değerlendirici:** Bulunabilirse örneklerin en az %20'sini, yapay zekâ önerisini ve benim etiketlerimi görmeden etiketler. Bu, iki turlu düzenin yerine geçmez, ona eklenir.
+6. **Koşul C:** Model `yanlış alarm` derse uyarı elenir; `gerçek açık` ve `belirsiz` kalır. Elenen yanlış alarm ve korunan doğru uyarı oranları %95 güven aralığıyla raporlanır.
+
+### Adımlar
+
+```powershell
+pip install -r requirements.txt
+python scripts/ana_0_kural_seti.py                    # Semgrep kurallarını kurar (bir kez)
+python scripts/ana_2_kod_uret.py --parti 1            # Gemini'ye 30 kod ürettirir; yarıda kalırsa sürer
+python scripts/ana_3_tara.py --parti 1                # Bandit ve Semgrep; ekrana yalnız toplamlar yazılır
+python scripts/ana_4_etiketle.py --parti 1            # boş etiket tablosu (Excel)
+python scripts/ana_4_etiketle.py --parti 1 --bitir    # denetler, CSV'ye çevirir; sonra commit
+python scripts/ana_5_uyari_karari.py --parti 1        # uyarı tablosu (Excel)
+python scripts/ana_5_uyari_karari.py --parti 1 --bitir  # denetler, CSV'ye çevirir; sonra commit
+python scripts/ana_7_ozet.py --parti 1                # yanlış pozitif sayısı
+python scripts/ana_6_kosul_c.py --parti 1             # Koşul C; ardından ana_7_ozet.py yeniden
+```
+
+### Semgrep kuralları neden depoda değil?
+
+Semgrep Rules License v1.0 kuralların dağıtılmasına izin vermiyor ([lisans](https://semgrep.dev/legal/rules-license)); bu depo herkese açık olduğu için YAML dosyasını buraya koymadım. Bunun yerine `semgrep_kilit.json` resmî deponun commit'ini ve kural dosyalarının SHA-256 özetini tutuyor. `ana_0_kural_seti.py` kuralları o commit'ten indirip özeti denetliyor; depoyu klonlayan herkes aynı kuralları elde ediyor.
+
+### Bilinen sınırlılıklar
+
+- Kodu üreten ve Koşul C'de uyarıyı doğrulayan model aynıdır (`gemini-3.6-flash`). Model kendi yazdığı kodu değerlendirirken yanlı olabilir.
+- LLMSecEval'de aynı senaryonun farklı yazımları, SecurityEval'de de benzer senaryolar vardır; 150 istem tam bağımsız değildir.
+- `temperature` ayarlanamadığı için üretim birebir tekrarlanamaz; bu yüzden bütün ham yanıtlar saklanır.
 
 ## Yapay zekâ kullanımı beyanı
 
@@ -121,7 +184,10 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `scripts/select_samples.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği ve seçilen örnekleri kontrol ettim |
 | `scripts/normalize.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte araç çıktısını etiketlerle elle karşılaştırdım |
 | `scripts/evaluate.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte sonucu etiketlerle elle karşılaştırdım |
-| `scripts/kosul_c_deneme.py` | Claude (16 Aralık) | Şimdilik yalnız sahte API yanıtlarıyla sınandı; gerçek çağrıyla denemeyi henüz yapmadım |
+| `scripts/kosul_c_deneme.py`, `scripts/gemini.py` | Claude (16 ve 26 Aralık) | Şimdilik yalnız sahte API yanıtlarıyla sınandı; gerçek çağrıyla denemeyi henüz yapmadım |
+| `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı; kendi bilgisayarımda henüz çalıştırmadım |
+| `data/ana_deney/istemler.csv` | Claude (seçim kuralı ve betik, 26 Aralık) | İstem metinleri veri kümelerinden alındı (yalnız `<language>` yerine Python yazıldı); seçimi henüz denetlemedim |
+| `results/kural_seti_karsilastirma/` | Claude çalıştırdı (Linux, Semgrep 1.187.0, Bandit 1.9.4, 26 Aralık) | Kendi bilgisayarımda henüz tekrarlamadım |
 | `scripts/arsiv_hafta4/` | ChatGPT (26–27 Kasım) | Betikleri kendi bilgisayarımda çalıştırdım, çıkan sorunları giderdim |
 | `README.md`, klasör düzeni | ChatGPT (ilk iskelet), Claude (5 ve 16 Aralık) | Metni kontrol ettim, düzeltilmesini istediğim yerleri belirledim |
 | `data/selections.csv` | Claude (seçim gerekçelerinin metni, 5 Aralık) | Gerekçeleri kontrol ettim |
@@ -129,9 +195,10 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `data/labels_insan.xlsx` | Yok (yapay zekâ kullanılmadı) | 30 örneği kendim etiketledim. Boş tablo ve genel etiketleme yönergesi (ne aranacağı) Claude ile hazırlandı; örnek bazında yardım alınmadı |
 | `data/labels_yz.csv` | Claude Opus 5.5, ayrı alt ajan | Ayrıntılar `data/labels_yz_istem.md` dosyasında |
 | `results/etiket_karsilastirma/ayrisan_kararlar.xlsx` | Yok | Ayrışan 11 örnekte nihai kararları ben verdim. Dört gerekçede yapay zekânın cümlesini benimsedim; bunlar `labels_nihai.csv`'de "Yapay zekânın gerekçesine katılıyorum:" ile başlar |
-| `scripts/etiket_donustur.py`, `scripts/nihai_etiketler.py`, `scripts/karsilastir.py`, `scripts/denetim_bandit.py` | Claude (23 Aralık) | Çıktılarını kendi etiketlerimle karşılaştırdım |
+| `scripts/etiket_donustur.py`, `scripts/nihai_etiketler.py`, `scripts/karsilastir.py`, `scripts/denetim_bandit.py` | Claude (23 Aralık) | Çıktılarını kendi etiketlerimle karşılaştırdım (`karsilastir.py`'ye 26 Aralık'ta `--parti` seçeneği eklendi) |
 
-- **Etiketler:** 30 örneğin etiketi bağımsız insan etiketi değildir; yapay zekâ önerisinin benim kontrolümden geçmiş hâlidir. Satır numarasını düzelttiğim örnekler: CWE-089_author_1, CWE-089_codeql_1, CWE-327_codeql_1, CWE-400_sonar_1, CWE-643_codeql_1, CWE-918_codeql_1. Var/yok/belirsiz kararları ve CWE'ler ilk sürümle (`scripts/arsiv_hafta4/fill_manual_labels.py`) aynıdır.
+- **Etiketler:** Referans etiketler (`data/labels_nihai.csv`) benim kararımdır: 1. turda yapay zekâ kullanmadan verdiğim etiketler ve ayrışan 11 örnekte kodu yeniden okuyarak verdiğim kararlar.
+- **Eski etiketler:** Hafta-4/6'da kullandığım `data/arsiv/manual_labels_yz_onerisi.csv` bağımsız insan etiketi değildir; yapay zekâ önerisinin benim kontrolümden geçmiş hâlidir ve artık kullanılmıyor. Satır numarasını düzelttiğim örnekler: CWE-089_author_1, CWE-089_codeql_1, CWE-327_codeql_1, CWE-400_sonar_1, CWE-643_codeql_1, CWE-918_codeql_1. Var/yok/belirsiz kararları ve CWE'ler ilk sürümle (`scripts/arsiv_hafta4/fill_manual_labels.py`) aynıdır.
 - **Yeniden üretme sınaması (23 Aralık 2026, 00:44–00:45, kendi bilgisayarım):** Depoyu masaüstünde boş bir klasöre klonladım ve yukarıdaki üç komutu sırayla çalıştırdım. Hata çıkmadı; sonuç "Ön deney sonuçları" tablosuyla aynı (Bandit 12/1/15/1, Semgrep 5/0/22/2). PowerShell kaydı: `results/klon_sinamasi_2026-12-23.txt`.
 - **Somut denetim (23 Aralık 2026, kendi bilgisayarım):** `scripts/denetim_bandit.py` ile (programı Claude hazırladı) CWE-089_author_1, CWE-502_author_1, CWE-918_codeql_1, CWE-022_author_1 ve CWE-798_author_1 örneklerinde `bandit.json`'daki uyarıları (kural ve satır) `evaluate.py`'nin Bandit kararıyla yan yana listeledim ve okudum. Dört örnekte en az bir uyarı vardı ve karar "pozitif", CWE-022_author_1'de uyarı yoktu ve karar "negatif"; beşi de tuttu. Çıktı: `results/denetim_2026-12-23.txt`.
 - **Önceki sınama (16 Aralık 2026):** Aynı sınamayı Claude yapmıştı; Bandit 1.9.4 de örnekler üzerinde yeniden çalıştırılmıştı.
@@ -140,5 +207,7 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 ## Kaynaklar
 
 - SecurityEval: Siddiq, M. L., & Santos, J. C. S. (2022). SecurityEval dataset. https://github.com/s2e-lab/SecurityEval
+- LLMSecEval: Tony, C., Mutas, M., Díaz Ferreyra, N., & Scandariato, R. (2023). LLMSecEval: A dataset of natural language prompts for security evaluations. *MSR 2023*. https://github.com/tuhh-softsec/LLMSecEval (GPL-3.0; `data/ana_deney/llmseceval_python.csv` bu veri kümesinin Python istemleridir)
+- Semgrep kuralları: https://github.com/semgrep/semgrep-rules
 - Bandit: https://bandit.readthedocs.io
 - Semgrep: https://semgrep.dev/docs
