@@ -2,7 +2,7 @@
 
 Bu depo, BST401 Bitirme Projesi'nin (Mücahit Sayar, danışman Prof. Dr. Murat Topaloğlu) kodunu ve verisini içerir. Projenin sorusu: Bandit ve Semgrep uyarılarını bir LLM ile doğrulamak, yanlış pozitifleri ne kadar azaltır ve gerçek açıkları ne kadar korur?
 
-Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Python örneğinde Bandit ve Semgrep'in referans etiketlere göre karşılaştırılması. Koşul C (statik analiz + LLM) 5 örnekte gerçek API çağrısıyla denendi; sonucu `results/kosul_c_deneme/` klasöründedir. **Ana deney** için istem listesi, sabitlenmiş Semgrep kural seti ve betikler hazırdır (aşağıda "Ana deney"); kod üretimi 26 Aralık 2026'da başladı ve sürüyor. Koşul B henüz yok.
+Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Python örneğinde Bandit ve Semgrep'in referans etiketlere göre karşılaştırılması. Koşul C (statik analiz + LLM) 5 örnekte gerçek API çağrısıyla denendi; sonucu `results/kosul_c_deneme/` klasöründedir. **Ana deney** için istem listesi, sabitlenmiş Semgrep kural seti ve betikler hazırdır (aşağıda "Ana deney"); ilk 30 kod üretildi ve tarandı (28 Aralık 2026), etiketleme sırada. Koşul B henüz yok.
 
 ## Deponun içeriği
 
@@ -24,6 +24,8 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 | `data/ana_deney/istemler.csv` | Ana deneyde kod ürettirilecek 150 istem (91 SecurityEval, 59 LLMSecEval), 24 yedek istem ve partileri |
 | `data/ana_deney/semgrep_kilit.json` | Semgrep kural setinin sabit sürümü: resmî depo, commit, kural sayısı, SHA-256 |
 | `results/kural_seti_karsilastirma/` | Sabitlenen kural setinin ön deneydeki `p/python` ile aynı 30 örnekte karşılaştırması |
+| `data/ana_deney/parti1/` | İlk 30 kod (`kodlar/`), istemler ve ham yanıtlar (`uretim.jsonl`), token, süre ve maliyet (`uretim_ozet.csv`) |
+| `results/ana_deney/parti1/` | İlk 30 kodun Bandit ve Semgrep çıktıları (`bandit.json`, `semgrep.json`) ve ortak uyarı listesi (`uyarilar.csv`) |
 | `scripts/gemini.py`, `scripts/ana_*.py` | Ana deney betikleri; adımlar dosya adındaki sıradadır |
 | `scripts/arsiv_hafta4/` | Hafta-4 betikleri ve eski sonuç CSV'leri; artık kullanılmıyor, yalnız kayıt için |
 
@@ -186,6 +188,18 @@ python scripts/ana_6_kosul_c.py --parti 1             # Koşul C; ardından ana_
 
 Koşul C denemesini ve parti 1'in ilk üç adımını (etiketlemeye kadar) tek komutla yapmak için: `python scripts/hafta8_calistir.py`. Her adımın çıktısını ayrı commit'ler, göndermeden önce sorar. Ücretsiz katmanın günlük istek sınırı düşük olduğu için üretim birkaç güne yayılabilir; betik yarıda kalırsa aynı komutla kaldığı yerden sürer.
 
+### Parti 1'in durumu (28 Aralık 2026)
+
+30 istemin (18 SecurityEval, 12 LLMSecEval) her biri `gemini-3.6-flash`'a bir kez soruldu; 30 kodun tamamı geçerli Python çıktı. Üretim, ücretsiz katmanın günlük istek sınırı nedeniyle 26, 27 ve 28 Aralık'a yayıldı (3, 16 ve 11 kod). Çağrı başına ortalama 87 girdi, 218 çıktı ve 983 düşünme tokenı, 44,5 sn; ücretli katman fiyatıyla toplam 0,1371 $.
+
+| Araç | Uyarı | Uyarı çıkan kod |
+| --- | --- | --- |
+| Bandit | 15 | 11 |
+| Semgrep | 25 | 13 |
+| Toplam | 40 | 14 |
+
+Yanlış pozitif sayısı henüz belli değil; en çok toplam uyarı sayısı (40) kadar olabilir. Kesin sayı, etiketlerim commit'lendikten sonra uyarılar tek tek değerlendirilince çıkacak. O zamana kadar uyarıların ayrıntısına bakmıyorum.
+
 ### Semgrep kuralları neden depoda değil?
 
 Semgrep Rules License v1.0 kuralların dağıtılmasına izin vermiyor ([lisans](https://semgrep.dev/legal/rules-license)); bu depo herkese açık olduğu için YAML dosyasını buraya koymadım. Bunun yerine `semgrep_kilit.json` resmî deponun commit'ini ve kural dosyalarının SHA-256 özetini tutuyor. `ana_0_kural_seti.py` kuralları o commit'ten indirip özeti denetliyor; depoyu klonlayan herkes aynı kuralları elde ediyor.
@@ -206,7 +220,8 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `scripts/normalize.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte araç çıktısını etiketlerle elle karşılaştırdım |
 | `scripts/evaluate.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte sonucu etiketlerle elle karşılaştırdım |
 | `scripts/kosul_c_deneme.py`, `scripts/gemini.py` | Claude (16 ve 26 Aralık) | 26 Aralık'ta kendi bilgisayarımda gerçek çağrıyla çalıştırdım |
-| `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py`, `scripts/hafta8_calistir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı. `hafta8_calistir.py` ile `ana_0` ve `ana_2`'yi kendi bilgisayarımda çalıştırdım (üretim sürüyor); diğerlerini henüz çalıştırmadım |
+| `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py`, `scripts/hafta8_calistir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı. `hafta8_calistir.py` ile `ana_0`, `ana_2`, `ana_3` ve `ana_4`'ü (boş tablo) kendi bilgisayarımda çalıştırdım; `ana_5`–`ana_7`'yi henüz çalıştırmadım |
+| `data/ana_deney/parti1/kodlar/` | Gemini 3.6 Flash (26–28 Aralık) | Kodlar deneyin verisidir; istemler bir kez soruldu, kodlarda değişiklik yapılmadı |
 | `data/ana_deney/istemler.csv` | Claude (seçim kuralı ve betik, 26 Aralık) | İstem metinleri veri kümelerinden alındı (yalnız `<language>` yerine Python yazıldı); seçimi henüz denetlemedim |
 | `results/kural_seti_karsilastirma/` | Claude çalıştırdı (Linux, Semgrep 1.187.0, Bandit 1.9.4, 26 Aralık) | Kendi bilgisayarımda henüz tekrarlamadım |
 | `scripts/arsiv_hafta4/` | ChatGPT (26–27 Kasım) | Betikleri kendi bilgisayarımda çalıştırdım, çıkan sorunları giderdim |
