@@ -225,7 +225,7 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `data/ana_deney/istemler.csv` | Claude (seçim kuralı ve betik, 26 Aralık) | İstem metinleri veri kümelerinden alındı (yalnız `<language>` yerine Python yazıldı); seçimi henüz denetlemedim |
 | `results/kural_seti_karsilastirma/` | Claude çalıştırdı (Linux, Semgrep 1.187.0, Bandit 1.9.4, 26 Aralık) | Kendi bilgisayarımda henüz tekrarlamadım |
 | `scripts/arsiv_hafta4/` | ChatGPT (26–27 Kasım) | Betikleri kendi bilgisayarımda çalıştırdım, çıkan sorunları giderdim |
-| `README.md`, klasör düzeni | ChatGPT (ilk iskelet), Claude (5 ve 16 Aralık) | Metni kontrol ettim, düzeltilmesini istediğim yerleri belirledim |
+| `README.md`, klasör düzeni | ChatGPT (ilk iskelet), Claude (5, 16, 23, 26 ve 28 Aralık) | Metni kontrol ettim, düzeltilmesini istediğim yerleri belirledim; 26 ve 28 Aralık eklerini henüz kontrol etmedim |
 | `data/selections.csv` | Claude (seçim gerekçelerinin metni, 5 Aralık) | Gerekçeleri kontrol ettim |
 | `data/arsiv/manual_labels_yz_onerisi.csv` | Yapay zekâ (etiket ve not önerileri) | Her öneriyi kodla karşılaştırarak kontrol ettim; altı örnekte satır numarasını düzelttim. Artık referans değil |
 | `data/labels_insan.xlsx` | Yok (yapay zekâ kullanılmadı) | 30 örneği kendim etiketledim. Boş tablo ve genel etiketleme yönergesi (ne aranacağı) Claude ile hazırlandı; örnek bazında yardım alınmadı |
