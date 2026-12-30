@@ -1,0 +1,3 @@
+tool,n,TP,FP,FN,TN,precision,precision_kesir,recall,recall_kesir,F1,accuracy,accuracy_kesir
+Bandit,26,11,1,13,1,0.9167,11/12,0.4583,11/24,0.6111,0.4615,12/26
+Semgrep,26,4,0,20,2,1.0,4/4,0.1667,4/24,0.2857,0.2308,6/26

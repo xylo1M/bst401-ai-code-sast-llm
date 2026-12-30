@@ -136,6 +136,17 @@ Depodaki ham çıktılar 26 Kasım 2026'da üretildi; o tarihte örnekler `data/
 
 CWE düzeyi (27 açık içeren örnek): Bandit 11/27 eşleştirmeli, 8/27 kendi CWE'siyle; Semgrep 3/27.
 
+### Yalnız 1. tur etiketleriyle
+
+`python scripts/evaluate.py --etiket labels_insan` çıktısı (n = 26, referans: `labels_insan.csv`; 1. turda `belirsiz` dediğim 4 örnek hariç). Bu etiketleri yapay zekâ önerisi görmeden verdim; nihai etiketlerin bir bölümünü ise ayrışmalarda yapay zekânın gerekçesini okuduktan sonra kararlaştırdım.
+
+| Araç | TP | FP | FN | TN | Kesinlik | Duyarlılık | F1 | Doğruluk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Bandit | 11 | 1 | 13 | 1 | 11/12 (0,917) | 11/24 (0,458) | 0,611 | 12/26 (0,462) |
+| Semgrep | 4 | 0 | 20 | 2 | 4/4 (1,000) | 4/24 (0,167) | 0,286 | 6/26 (0,231) |
+
+CWE düzeyi (24 açık içeren örnek): Bandit 10/24 eşleştirmeli, 8/24 kendi CWE'siyle; Semgrep 3/24. İki referans arasındaki fark küçüktür ve araçların sıralaması değişmez.
+
 Eski etiketlerle (yapay zekâ önerisi + kontrol, n = 25) sonuç Bandit 11/1/11/2, Semgrep 5/0/17/3 idi.
 
 ### Semgrep kural setinin etkisi

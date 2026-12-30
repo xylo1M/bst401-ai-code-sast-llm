@@ -1,0 +1,5 @@
+tool,varyant,acik_iceren_ornek,dogru_cwe,kacirilan,cwe_recall,kesir
+Bandit,eslestirmeli,24,10,14,0.4167,10/24
+Bandit,arac_cwe,24,8,16,0.3333,8/24
+Semgrep,eslestirmeli,24,3,21,0.125,3/24
+Semgrep,arac_cwe,24,3,21,0.125,3/24

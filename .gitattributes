@@ -1,7 +1,7 @@
 samples/*.py -text
 results/raw/*.json -text
 data/securityeval_dataset.jsonl -text
-results/processed/*.csv -text
+results/processed/**/*.csv -text
 data/ana_deney/istemler.csv -text
 data/ana_deney/llmseceval_python.csv -text
 data/ana_deney/parti*/kodlar/*.py -text

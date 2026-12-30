@@ -1,6 +1,6 @@
 """Bandit ve Semgrep'i referans etiketlere göre değerlendirir.
 
-Girdi : data/labels_nihai.csv, results/processed/findings.csv, data/cwe_mapping.csv
+Girdi : data/labels_nihai.csv (ya da --etiket ile labels_insan.csv), results/processed/findings.csv, data/cwe_mapping.csv
 Çıktı : results/processed/ altında
     sample_predictions.csv  örnek düzeyinde araç kararları
     metrics.csv             örnek düzeyi TP/FP/FN/TN, kesinlik, duyarlılık, F1, doğruluk
@@ -17,17 +17,21 @@ Kurallar
     * arac_cwe    : her iki araç için de aracın kendi verdiği CWE kullanılır.
   Semgrep için iki varyant aynıdır (Semgrep'te elle eşleştirme yapılmadı).
 
-Kullanım: python scripts/evaluate.py
+Kullanım: python scripts/evaluate.py                         # referans: labels_nihai.csv
+          python scripts/evaluate.py --etiket labels_insan   # referans: yalnız 1. tur etiketlerim
+              çıktı results/processed/labels_insan/ klasörüne yazılır
 """
+import argparse
 import csv
+import re
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LABELS = ROOT / "data" / "labels_nihai.csv"
+VARSAYILAN = "labels_nihai"
 MAPPING = ROOT / "data" / "cwe_mapping.csv"
 FINDINGS = ROOT / "results" / "processed" / "findings.csv"
-OUT = ROOT / "results" / "processed"
+PROCESSED = ROOT / "results" / "processed"
 TOOLS = ["Bandit", "Semgrep"]
 VALID = {"var": True, "yok": False}
 
@@ -48,10 +52,25 @@ def ratio(a, b):
     return round(a / b, 4) if b else 0.0
 
 
+def etiketleri_oku(ad):
+    """labels_insan.csv'de sütun adı 'cwe' ve yazım CWE-89'dur; ortak biçime (etiket_cwe, CWE-089) getirir."""
+    rows = read(ROOT / "data" / f"{ad}.csv")
+    for r in rows:
+        if "etiket_cwe" not in r:
+            m = re.fullmatch(r"CWE-(\d+)", r["cwe"].strip(), re.I)
+            r["etiket_cwe"] = f"CWE-{int(m.group(1)):03d}" if m else r["cwe"].strip()
+    return rows
+
+
 def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--etiket", default=VARSAYILAN, choices=[VARSAYILAN, "labels_insan"])
+    etiket = p.parse_args().etiket
+    OUT = PROCESSED if etiket == VARSAYILAN else PROCESSED / etiket
+    OUT.mkdir(parents=True, exist_ok=True)
     if not FINDINGS.exists():
         raise SystemExit("Önce python scripts/normalize.py çalıştırın.")
-    labels = read(LABELS)
+    labels = etiketleri_oku(etiket)
     findings = read(FINDINGS)
     mapping = {(r["tool"], r["rule_id"]): r["proje_cwe"] for r in read(MAPPING)}
 
@@ -135,6 +154,7 @@ def main():
     write(OUT / "cwe_by_category.csv", [{"cwe": c, **v} for c, v in sorted(groups.items())])
 
     # ---- Ekran özeti ----
+    print(f"Referans: data/{etiket}.csv")
     print(f"Etiketler: {len(labels)} örnek | değerlendirilen {len(truth)} "
           f"(var {sum(truth.values())}, yok {len(truth) - sum(truth.values())}) | "
           f"belirsiz, dışarıda: {len(ambiguous)} ({', '.join(ambiguous)})")
@@ -147,7 +167,7 @@ def main():
     print("\nCWE düzeyi (açık içeren örnekler)")
     for m in cwe_metrics:
         print(f"{m['tool']:8} {m['varyant']:13} {m['kesir']:>6} ({m['cwe_recall']:.4f})")
-    print(f"\nÇıktılar: {OUT.relative_to(ROOT)}/")
+    print(f"\nÇıktılar: {OUT.relative_to(ROOT).as_posix()}/")
 
 
 if __name__ == "__main__":
