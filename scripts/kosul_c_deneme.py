@@ -12,15 +12,19 @@ Girdi : results/raw/bandit.json, results/raw/semgrep.json, samples/, data/labels
 Kullanım:
     python scripts/kosul_c_deneme.py --kuru   # çağrı yapmadan istemleri gösterir (anahtar gerekmez)
     python scripts/kosul_c_deneme.py          # gerçek çağrı; anahtarı ekranda göstermeden sorar
+    python scripts/kosul_c_deneme.py --model gpt-oss   # aynı 11 uyarı ikinci modele; çıktı gpt-oss/ klasörüne
 Yarıda kalırsa aynı komut kaldığı yerden sürer.
 """
+import argparse
 import csv
 import json
-import sys
 from datetime import date, datetime
 from pathlib import Path, PureWindowsPath
 
 import gemini
+import gpt_oss
+
+MODELLER = {"gemini": gemini, "gpt-oss": gpt_oss}  # Koşul C'nin iki doğrulayıcısı
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "results" / "raw"
@@ -62,6 +66,9 @@ SEMA = {
     },
     "required": ["karar", "gerekce"],
 }
+# İki modelli karşılaştırmada kullanılan biçim: alanlar aynı, hepsi zorunlu, sıraları sabit. Groq zorunlu
+# olmayan alanı kabul etmediği için iki modele de bu gönderilir.
+SEMA_IKI_MODEL = {**SEMA, "required": list(SEMA["properties"]), "propertyOrdering": list(SEMA["properties"])}
 
 
 def uyarilari_oku():
@@ -90,73 +97,95 @@ def istem_olustur(uyari, kod_klasoru=ROOT / "samples"):
     return ISTEM.format(kod=numarali_kod(kod_klasoru / f"{uyari['sample_id']}.py"), **alanlar)
 
 
-def karar_oku(yanit):
+def karar_oku(yanit, istemci=gemini):
     """Modelin JSON yanıtını okur; biçim bozuksa kararı 'biçim hatası' yazar."""
     try:
-        return json.loads(gemini.metin(yanit))
+        karar = json.loads(istemci.metin(yanit))
     except json.JSONDecodeError:
         return {"karar": "biçim hatası"}
+    gecerli = isinstance(karar, dict) and karar.get("karar") in SEMA["properties"]["karar"]["enum"]
+    return karar if gecerli else {"karar": "biçim hatası"}
 
 
-def dogrula(uyarilar, kod_klasoru, cikti):
-    """Her uyarıyı bir kez modele sorar ve cikti'ya (jsonl) ekler. Bütün kayıtları döndürür."""
+def dogrula(uyarilar, kod_klasoru, cikti, istemci=gemini, sema=SEMA, bicim_deneme=1):
+    """Her uyarıyı modele sorar ve cikti'ya (jsonl) ekler. Bütün kayıtları döndürür.
+
+    Yanıt istenen biçimde değilse aynı istem en çok bicim_deneme kez sorulur; bozuk yanıtlar da saklanır.
+    """
     kimlik = lambda u: (u["sample_id"], u["arac"], u["kural"], str(u["satir"]))
     kayitlar = gemini.jsonl_oku(cikti)
     yapilan = {kimlik(k) for k in kayitlar}
     kalan = [u for u in uyarilar if kimlik(u) not in yapilan]
     if yapilan:
         print(f"{len(yapilan)} uyarı daha önce sorulmuş, {len(kalan)} uyarı kaldı.")
-    anahtar = gemini.anahtar_al() if kalan else ""
+    anahtar = istemci.anahtar_al() if kalan else ""
     for i, u in enumerate(kalan, 1):
         istem = istem_olustur(u, kod_klasoru)
-        tarih = datetime.now().astimezone().isoformat(timespec="seconds")
-        try:
-            yanit, sure = gemini.cagir(istem, anahtar, SEMA)
-        except gemini.GeminiHatasi as hata:
-            raise SystemExit(str(hata))
-        kayit = {"tarih": tarih, "model": yanit.get("modelVersion", gemini.MODEL), **u,
+        bozuk = []
+        while True:
+            tarih = datetime.now().astimezone().isoformat(timespec="seconds")
+            try:
+                yanit, sure = istemci.cagir(istem, anahtar, sema)
+            except istemci.Hata as hata:
+                raise SystemExit(str(hata))
+            if karar_oku(yanit, istemci)["karar"] != "biçim hatası" or len(bozuk) + 1 >= bicim_deneme:
+                break
+            bozuk.append({"tarih": tarih, "sure_sn": round(sure, 2), "yanit": yanit})
+        kayit = {"tarih": tarih, "model": istemci.surum(yanit), "ayarlar": istemci.ayarlar(), **u,
                  "istem": istem, "sure_sn": round(sure, 2), "yanit": yanit}
+        if bozuk:
+            kayit["bozuk_yanitlar"] = bozuk
         gemini.jsonl_ekle(cikti, kayit)
         kayitlar.append(kayit)
-        print(f"{i}/{len(kalan)} {u['sample_id']:18} {u['arac']:8} -> {karar_oku(yanit).get('karar')} "
+        print(f"{i}/{len(kalan)} {u['sample_id']:18} {u['arac']:8} -> {karar_oku(yanit, istemci)['karar']} "
               f"({sure:.1f} sn)")
     return kayitlar
 
 
-def ozetle(kayitlar, ek=lambda k: {}):
-    """Ham kayıtlardan uyarı başına bir satır üretir."""
+def ozetle(kayitlar, ek=lambda k: {}, istemci=gemini):
+    """Ham kayıtlardan uyarı başına bir satır üretir. Bozuk yanıtların token, süre ve maliyeti de eklenir."""
     satirlar = []
     for k in kayitlar:
-        karar = karar_oku(k["yanit"])
+        gun, sure, tuketim = date.fromisoformat(k["tarih"][:10]), k["sure_sn"], {}
+        for y in [k, *k.get("bozuk_yanitlar", [])]:
+            for alan, deger in istemci.kullanim(y["yanit"], gun).items():
+                tuketim[alan] = round(tuketim.get(alan, 0) + deger, 6)
+            sure = sure if y is k else round(sure + y["sure_sn"], 2)
+        karar = karar_oku(k["yanit"], istemci)
         satirlar.append({"sample_id": k["sample_id"], **ek(k), "arac": k["arac"], "kural": k["kural"],
                          "satir": k["satir"], "llm_karar": karar.get("karar", ""),
                          "llm_cwe": karar.get("cwe", ""),
-                         **gemini.kullanim(k["yanit"], date.fromisoformat(k["tarih"][:10])),
-                         "sure_sn": k["sure_sn"], "model": k["model"],
+                         **tuketim, "sure_sn": sure, "model": k["model"],
                          "gerekce": karar.get("gerekce", "")})
     return satirlar
 
 
 def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--kuru", action="store_true", help="çağrı yapmadan istemleri gösterir")
+    p.add_argument("--model", choices=list(MODELLER), default="gemini")
+    a = p.parse_args()
+    istemci, cikti = MODELLER[a.model], OUT if a.model == "gemini" else OUT / a.model
+    sema, bicim_deneme = (SEMA, 1) if a.model == "gemini" else (SEMA_IKI_MODEL, 3)
     uyarilar = uyarilari_oku()
-    if "--kuru" in sys.argv:
+    if a.kuru:
         for i, u in enumerate(uyarilar, 1):
             print(f"===== {i}/{len(uyarilar)}  {u['sample_id']}  {u['arac']} =====")
             print(istem_olustur(u))
-        print(f"Toplam {len(uyarilar)} uyarı, {len(ORNEKLER)} örnek. Model: {gemini.MODEL}. Çağrı yapılmadı.")
+        print(f"Toplam {len(uyarilar)} uyarı, {len(ORNEKLER)} örnek. Model: {istemci.MODEL}. Çağrı yapılmadı.")
         return
 
     with (ROOT / "data" / "labels_nihai.csv").open(newline="", encoding="utf-8-sig") as f:
         etiketler = {r["sample_id"]: r["acik"] for r in csv.DictReader(f)}
 
-    kayitlar = dogrula(uyarilar, ROOT / "samples", OUT / "yanitlar.jsonl")
-    ozet = ozetle(kayitlar, lambda k: {"ornek_etiketi": etiketler[k["sample_id"]]})
-    with (OUT / "ozet.csv").open("w", newline="", encoding="utf-8-sig") as f:
+    kayitlar = dogrula(uyarilar, ROOT / "samples", cikti / "yanitlar.jsonl", istemci, sema, bicim_deneme)
+    ozet = ozetle(kayitlar, lambda k: {"ornek_etiketi": etiketler[k["sample_id"]]}, istemci)
+    with (cikti / "ozet.csv").open("w", newline="", encoding="utf-8-sig") as f:
         yazici = csv.DictWriter(f, fieldnames=list(ozet[0]))
         yazici.writeheader()
         yazici.writerows(ozet)
     gemini.ozet_yazdir(ozet)
-    print(f"Yazıldı: {OUT.relative_to(ROOT).as_posix()}")
+    print(f"Yazıldı: {cikti.relative_to(ROOT).as_posix()}")
 
 
 if __name__ == "__main__":

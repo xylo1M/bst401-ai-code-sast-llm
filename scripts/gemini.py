@@ -27,6 +27,13 @@ class GeminiHatasi(Exception):
     """Betiğin düzgün bir mesajla durmasını sağlayan hata."""
 
 
+Hata = GeminiHatasi
+
+
+def ayarlar():
+    return {"saglayici": "Google", "thinkingLevel": DUSUNME}
+
+
 def fiyat(gun):
     """(girdi, çıktı) fiyatı, ABD doları / 1 milyon token, ücretli standart katman.
 
@@ -99,6 +106,11 @@ def kullanim(yanit, gun):
     f_girdi, f_cikti = fiyat(gun)
     return {"girdi_token": girdi, "cikti_token": cikti, "dusunme_token": dusunme,
             "maliyet_usd": round((girdi * f_girdi + (cikti + dusunme) * f_cikti) / 1_000_000, 6)}
+
+
+def surum(yanit):
+    """Yanıtı veren model sürümü."""
+    return yanit.get("modelVersion", MODEL)
 
 
 def jsonl_oku(yol):
