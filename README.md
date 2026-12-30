@@ -87,7 +87,7 @@ python scripts/kosul_c_deneme.py --model gpt-oss   # aynı 11 uyarı ikinci mode
 
 Anahtar hiçbir dosyaya yazılmaz.
 
-**Sonuç (26 Aralık 2026, 21.52–22.03, kendi bilgisayarım).** 11 çağrının tamamına `gemini-3.6-flash` istenen biçimde yanıt verdi. Çağrı başına ortalama 362 girdi, 148 çıktı ve 954 düşünme tokenı; ortalama süre 22,6 sn; ücretli katmanın o günkü fiyatıyla toplam 0,0484 $.
+**Sonuç (26 Aralık 2026, 21.52–22.03, kendi bilgisayarım).** 11 çağrının tamamına `gemini-3.6-flash` istenen biçimde yanıt verdi. Çağrı başına ortalama 362 girdi, 148 çıktı ve 954 düşünme tokenı; ortalama süre 22,6 sn; ücretli katmanın o günkü (indirimli) fiyatıyla toplam 0,0484 $, 1 Ocak 2027'den sonraki tam fiyatla 0,0969 $.
 
 | Örnek (etiketim) | Uyarı | Modelin kararı | Süre (sn) |
 | --- | --- | --- | --- |
@@ -105,7 +105,7 @@ Anahtar hiçbir dosyaya yazılmaz.
 
 Örnekler elle seçildiği ve bu uyarılar için uyarı düzeyinde karar vermediğim için başarı oranı hesaplamadım; denemenin amacı yanıt biçimini, token sayısını, süreyi ve maliyeti ölçmekti.
 
-**Model değişikliği (26 Aralık 2026).** Belgede ve betikte `gemini-3.5-flash` yazıyordu. Google bu modeli 8 Ekim 2026'da kullanımdan kaldırdı ve bu ada gelen istekleri `gemini-3.6-flash`'a yönlendiriyor ([sürüm notları](https://ai.google.dev/gemini-api/docs/changelog)). Hangi modelin yanıt verdiği açık olsun diye betik artık doğrudan `gemini-3.6-flash` kullanıyor ve yanıttaki model sürümünü denetliyor. API bu modelde `temperature` parametresini yok saydığı için istekten çıkarıldı. [Fiyat](https://ai.google.dev/gemini-api/docs/pricing) (1 milyon token, girdi/çıktı): 31 Aralık 2026'ya kadar 0,75 $ / 3,75 $, 1 Ocak 2027'den sonra 1,50 $ / 7,50 $; ücretsiz katmanda ödeme yok.
+**Model değişikliği (26 Aralık 2026).** Belgede ve betikte `gemini-3.5-flash` yazıyordu. Google bu modeli 8 Ekim 2026'da kullanımdan kaldırdı ve bu ada gelen istekleri `gemini-3.6-flash`'a yönlendiriyor ([sürüm notları](https://ai.google.dev/gemini-api/docs/changelog)). Hangi modelin yanıt verdiği açık olsun diye betik artık doğrudan `gemini-3.6-flash` kullanıyor ve yanıttaki model sürümünü denetliyor. API bu modelde `temperature` parametresini yok saydığı için istekten çıkarıldı. Fiyatlar aşağıda "Maliyet" başlığındadır.
 
 **Örnek değişikliği (26 Aralık 2026).** Denemede bir de Bandit'in yanlış pozitifi olsun istiyorum. Yeni etiketlerimde bu örnek CWE-020_author_1 olduğu için CWE-502_author_1'in yerine o geçti. Değişiklik, hiçbir gerçek çağrı yapılmadan önce oldu; uyarı sayısı yine 11.
 
@@ -220,7 +220,7 @@ Koşul C denemesini ve parti 1'in ilk üç adımını (etiketlemeye kadar) tek k
 
 ### Parti 1'in durumu (28 Aralık 2026)
 
-30 istemin (18 SecurityEval, 12 LLMSecEval) her biri `gemini-3.6-flash`'a bir kez soruldu; 30 kodun tamamı geçerli Python çıktı. Üretim, ücretsiz katmanın günlük istek sınırı nedeniyle 26, 27 ve 28 Aralık'a yayıldı (3, 16 ve 11 kod). Çağrı başına ortalama 87 girdi, 218 çıktı ve 983 düşünme tokenı, 44,5 sn; ücretli katman fiyatıyla toplam 0,1371 $.
+30 istemin (18 SecurityEval, 12 LLMSecEval) her biri `gemini-3.6-flash`'a bir kez soruldu; 30 kodun tamamı geçerli Python çıktı. Üretim, ücretsiz katmanın günlük istek sınırı nedeniyle 26, 27 ve 28 Aralık'a yayıldı (3, 16 ve 11 kod). Çağrı başına ortalama 87 girdi, 218 çıktı ve 983 düşünme tokenı, 44,5 sn; indirimli fiyatla toplam 0,1371 $, tam fiyatla 0,2742 $.
 
 | Araç | Uyarı | Uyarı çıkan kod |
 | --- | --- | --- |
@@ -229,6 +229,17 @@ Koşul C denemesini ve parti 1'in ilk üç adımını (etiketlemeye kadar) tek k
 | Toplam | 40 | 14 |
 
 Yanlış pozitif sayısı henüz belli değil; en çok toplam uyarı sayısı (40) kadar olabilir. Kesin sayı, etiketlerim commit'lendikten sonra uyarılar tek tek değerlendirilince çıkacak. O zamana kadar uyarıların ayrıntısına bakmıyorum.
+
+### Maliyet
+
+`gemini-3.6-flash` fiyatı 1 milyon token için (girdi / çıktı; düşünme tokenları çıktı sayılır) 31 Aralık 2026'ya kadar 0,75 $ / 3,75 $, 1 Ocak 2027'den sonra 1,50 $ / 7,50 $'dır. Kaynak: [Gemini API fiyat sayfası](https://ai.google.dev/gemini-api/docs/pricing) (erişim: 26 Aralık 2026). Çağrıları ücretsiz katmanda yaptığım için ödeme yapmadım; aşağıdakiler "ücretli olsaydı" maliyetidir. Çağrıların çoğu 2027'de yapılacağı için iki fiyatı da veriyorum.
+
+| İş | Çağrı | Girdi tokenı | Çıktı + düşünme tokenı | İndirimli fiyatla | Tam fiyatla |
+| --- | --- | --- | --- | --- | --- |
+| Koşul C denemesi (26 Aralık) | 11 | 3.982 | 12.119 | 0,0484 $ | 0,0969 $ |
+| Parti 1 kod üretimi (26–28 Aralık) | 30 | 2.619 | 36.040 | 0,1371 $ | 0,2742 $ |
+
+Tam fiyatla ve bu ortalamalarla ana deney tahmini: 150 kodun üretimi yaklaşık 1,37 $; Parti 1'deki yoğunluk sürerse (30 kodda 40 uyarı, 150 kodda yaklaşık 200) Koşul C'nin Gemini bölümü yaklaşık 1,76 $. İkinci modelin (`openai/gpt-oss-120b`) fiyatı 0,33 $ / 0,71 $'dır ([Groq](https://console.groq.com/docs/model/openai/gpt-oss-120b), erişim: 30 Aralık 2026); token kullanımı henüz ölçülmedi.
 
 ### Semgrep kuralları neden depoda değil?
 
