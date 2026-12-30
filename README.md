@@ -122,7 +122,14 @@ Depodaki ham çıktılar 26 Kasım 2026'da üretildi; o tarihte örnekler `data/
 
 1. **1. tur (23 Aralık 2026, commit `24d6aa6`):** 30 örneği yapay zekâ önerisine, eski etiketlere ve araç çıktılarına bakmadan kendim etiketledim. Örnekleri önce kâğıda not alarak inceledim, sonra Excel'e peş peşe girdim; bu yüzden dosya kayıt saatleri inceleme süresini göstermez. Örnek başına süreler her örnek için yazdığım tahmini dakikalardır (toplam 263 dk, ortalama yaklaşık 9 dk).
 2. **2. tur (commit `f607295`):** Aynı 30 örnek, benim etiketlerim verilmeden ayrı bir Claude Opus 5.5 alt ajanına sabit istemle etiketletildi (`data/labels_yz_istem.md`).
-3. **Karşılaştırma (`python scripts/karsilastir.py`):** var/yok/belirsiz ham uyumu 23/30 (0,767), Cohen's kappa 0,276; ikimizin de `var` dediği 21 örnekte CWE uyumu 17/21. Ayrışan 11 örnekte kodu yeniden okuyup nihai kararı ben verdim; 7'sinde fikrim değişti.
+3. **Karşılaştırma (`python scripts/karsilastir.py`):** var/yok/belirsiz ham uyumu 23/30 (0,767), Cohen's kappa 0,276; ikimizin de `var` dediği 21 örnekte CWE uyumu 17/21. Kappa'nın düşük olmasının başlıca nedeni 1. turdaki `belirsiz` kararlarıdır; onlar çıkarıldığında uyum 23/26 (0,885), kappa 0,519 olur. Ayrışan 11 örnekte kodu yeniden okuyup nihai kararı ben verdim; 7'sinde fikrim değişti.
+   | Ayrışma türü | Yapay zekâya doğru | Başka yöne | İlk kararımda kaldım | Toplam |
+   | --- | --- | --- | --- | --- |
+   | Karar (var/yok/belirsiz) | 4 | 1 | 2 | 7 |
+   | Yalnız CWE | 2 | 0 | 2 | 4 |
+   | Toplam | 6 | 1 | 4 | 11 |
+
+   Yani 7 değişikliğin 6'sı yapay zekâya doğrudur. 1. turda `belirsiz` dediğim dört örneğin dördü de yapay zekânın gerekçesini okuduktan sonra `var` oldu; yapay zekânın `yok` dediği üç örneğin ikisinde ilk kararımda kaldım, birini (CWE-078_codeql_1) `belirsiz` yaptım. Kararı gerekçeyi görerek vermem referansı yapay zekâya yaklaştırmış olabilir. Bu yüzden sonuçları yalnız 1. tur etiketleriyle de veriyorum ve ana deneyde kuralı değiştirdim. Örnek bazında yönler: `results/etiket_karsilastirma/yon.csv`.
 4. **Referans:** `python scripts/nihai_etiketler.py` → `data/labels_nihai.csv`. Bu dosya `evaluate.py` tarafından kullanılır (gerekirse `pip install openpyxl`).
 
 ## Ön deney sonuçları
@@ -136,9 +143,11 @@ Depodaki ham çıktılar 26 Kasım 2026'da üretildi; o tarihte örnekler `data/
 
 CWE düzeyi (27 açık içeren örnek): Bandit 11/27 eşleştirmeli, 8/27 kendi CWE'siyle; Semgrep 3/27.
 
+Eski etiketlerle (yapay zekâ önerisi + kontrol, n = 25) sonuç Bandit 11/1/11/2, Semgrep 5/0/17/3 idi.
+
 ### Yalnız 1. tur etiketleriyle
 
-`python scripts/evaluate.py --etiket labels_insan` çıktısı (n = 26, referans: `labels_insan.csv`; 1. turda `belirsiz` dediğim 4 örnek hariç). Bu etiketleri yapay zekâ önerisi görmeden verdim; nihai etiketlerin bir bölümünü ise ayrışmalarda yapay zekânın gerekçesini okuduktan sonra kararlaştırdım.
+`python scripts/evaluate.py --etiket labels_insan` çıktısı (n = 26, referans: `labels_insan.csv`; 1. turda `belirsiz` dediğim 4 örnek hariç). Bu etiketleri yapay zekâ önerisi görmeden verdim; nihai etiketlerin bir bölümünü ise ayrışmalarda yapay zekânın gerekçesini okuduktan sonra kararlaştırdım (yukarıda "Etiketleme: iki tur").
 
 | Araç | TP | FP | FN | TN | Kesinlik | Duyarlılık | F1 | Doğruluk |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -146,8 +155,6 @@ CWE düzeyi (27 açık içeren örnek): Bandit 11/27 eşleştirmeli, 8/27 kendi 
 | Semgrep | 4 | 0 | 20 | 2 | 4/4 (1,000) | 4/24 (0,167) | 0,286 | 6/26 (0,231) |
 
 CWE düzeyi (24 açık içeren örnek): Bandit 10/24 eşleştirmeli, 8/24 kendi CWE'siyle; Semgrep 3/24. İki referans arasındaki fark küçüktür ve araçların sıralaması değişmez.
-
-Eski etiketlerle (yapay zekâ önerisi + kontrol, n = 25) sonuç Bandit 11/1/11/2, Semgrep 5/0/17/3 idi.
 
 ### Semgrep kural setinin etkisi
 

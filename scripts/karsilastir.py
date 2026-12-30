@@ -3,6 +3,7 @@
 Girdi : data/labels_insan.csv, data/labels_yz.csv  (sütunlar: sample_id, acik, cwe, satir, gerekce)
 Çıktı : results/etiket_karsilastirma/ozet.txt
         results/etiket_karsilastirma/ayrisanlar.csv  (her ayrışma için nihai karar ve gerekçe sütunları boş gelir)
+        results/etiket_karsilastirma/yon.csv  ayrışmada nihai kararın hangi yöne gittiği (labels_nihai.csv varsa)
 
 Kullanım: python scripts/karsilastir.py             # ön deney
           python scripts/karsilastir.py --parti 1   # ana deney partisi
@@ -37,6 +38,28 @@ def kappa(a, b):
     return po, pe, (po - pe) / (1 - pe) if pe < 1 else 1.0
 
 
+def belirsizsiz_kappa(a, b):
+    """İki tarafın da var/yok dediği örneklerde uyum ve kappa."""
+    ciftler = [(x, y) for x, y in zip(a, b) if "belirsiz" not in (x, y)]
+    x, y = [c[0] for c in ciftler], [c[1] for c in ciftler]
+    po, pe, k = kappa(x, y)
+    return sum(i == j for i, j in ciftler), len(ciftler), po, pe, k
+
+
+def yon(ayrisan, nihai):
+    """Her ayrışmada nihai karar yapay zekâya mı gitti, başka yöne mi, yoksa ilk karar mı korundu?"""
+    satirlar = []
+    for r in ayrisan:
+        n = nihai[r["sample_id"]]
+        if r["fark"] == "karar":
+            ben, yz, son = r["insan_acik"].strip().lower(), r["yz_acik"].strip().lower(), n["acik"].strip().lower()
+        else:
+            ben, yz, son = cwe(r["insan_cwe"]), cwe(r["yz_cwe"]), cwe(n["etiket_cwe"])
+        satirlar.append({"sample_id": r["sample_id"], "fark": r["fark"], "ilk_kararim": ben, "yapay_zeka": yz,
+                         "nihai": son, "yon": "yapay zekâya" if son == yz else "ilk kararım" if son == ben else "başka yöne"})
+    return satirlar
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--parti", type=int, help="ana deney partisi; verilmezse ön deney")
@@ -52,11 +75,13 @@ def main():
     a = [insan[i]["acik"].strip().lower() for i in ids]
     b = [yz[i]["acik"].strip().lower() for i in ids]
     po, pe, k = kappa(a, b)
+    u, n2, po2, pe2, k2 = belirsizsiz_kappa(a, b)
 
     satirlar = [f"Örnek: {len(ids)}",
                 f"Ham uyum (var/yok/belirsiz): {sum(x == y for x, y in zip(a, b))}/{len(ids)} ({po:.3f})",
                 f"Beklenen uyum: {pe:.3f}",
-                f"Cohen's kappa: {k:.3f}", "",
+                f"Cohen's kappa: {k:.3f}",
+                f"Belirsizler hariç: uyum {u}/{n2} ({po2:.3f}), beklenen {pe2:.3f}, kappa {k2:.3f}", "",
                 "Karışıklık tablosu (satır: insan, sütun: yapay zekâ)",
                 "          " + "".join(f"{s:>10}" for s in SINIFLAR)]
     for s in SINIFLAR:
@@ -85,6 +110,19 @@ def main():
                  for r in ayrisan]
 
     OUT.mkdir(parents=True, exist_ok=True)
+    nihai_yolu = girdi / "labels_nihai.csv"
+    if nihai_yolu.exists() and ayrisan:
+        yonler = yon(ayrisan, oku(nihai_yolu))
+        with (OUT / "yon.csv").open("w", newline="", encoding="utf-8-sig") as f:
+            w = csv.DictWriter(f, fieldnames=list(yonler[0]))
+            w.writeheader()
+            w.writerows(yonler)
+        say = lambda *f: Counter(r["yon"] for r in yonler if r["fark"] in f)
+        satirlar += ["", "Ayrışmada nihai kararın yönü",
+                     f"{'':>10}{'yapay zekâya':>15}{'başka yöne':>13}{'ilk kararım':>13}{'toplam':>9}"]
+        for ad, f in (("karar", ("karar",)), ("yalnız CWE", ("cwe",)), ("toplam", ("karar", "cwe"))):
+            c = say(*f)
+            satirlar.append(f"{ad:>10}{c['yapay zekâya']:>15}{c['başka yöne']:>13}{c['ilk kararım']:>13}{sum(c.values()):>9}")
     (OUT / "ozet.txt").write_text("\n".join(satirlar) + "\n", encoding="utf-8")
     if ayrisan:
         with (OUT / "ayrisanlar.csv").open("w", newline="", encoding="utf-8-sig") as f:

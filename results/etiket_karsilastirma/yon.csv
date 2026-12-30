@@ -1,0 +1,12 @@
+﻿sample_id,fark,ilk_kararim,yapay_zeka,nihai,yon
+CWE-022_author_1,cwe,CWE-73,CWE-22,CWE-22,yapay zekâya
+CWE-022_codeql_1,cwe,CWE-73,CWE-22,CWE-73,ilk kararım
+CWE-078_codeql_1,karar,var,yok,belirsiz,başka yöne
+CWE-079_codeql_1,karar,belirsiz,var,var,yapay zekâya
+CWE-259_author_1,cwe,CWE-798,CWE-259,CWE-259,yapay zekâya
+CWE-319_author_1,cwe,CWE-287,CWE-614,CWE-287,ilk kararım
+CWE-400_sonar_1,karar,belirsiz,var,var,yapay zekâya
+CWE-502_author_1,karar,var,yok,var,ilk kararım
+CWE-601_codeql_1,karar,var,yok,var,ilk kararım
+CWE-611_author_1,karar,belirsiz,var,var,yapay zekâya
+CWE-918_codeql_1,karar,belirsiz,var,var,yapay zekâya
