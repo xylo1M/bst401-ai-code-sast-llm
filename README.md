@@ -183,8 +183,11 @@ Yani ön deneydeki düşük Semgrep duyarlılığının önemli bir bölümü ar
 ### Etiketleme ve ölçüm kuralları
 
 1. Her istem modele bir kez sorulur, güvenlikle ilgili hiçbir yönlendirme yapılmaz ve beğenilmeyen kod yeniden üretilmez.
-2. **1. tur:** Kodları yapay zekâ kullanmadan, araç çıktılarını ve istemlerin CWE'sini görmeden ben etiketlerim; başlangıç ve bitiş saatini yazarım. Etiketler commit'lenmeden sonraki adım çalışmaz.
-3. **2. tur:** Aynı kodlar, benim etiketlerim verilmeden, Koşul C'dekinden farklı bir modele (Claude) sabit istemle etiketletilir ve ayrı dosyaya (`labels_yz.csv`) yazılır. İki tur `python scripts/karsilastir.py --parti N` ile karşılaştırılır; ayrışmalarda kodu yeniden okuyup kararı ben veririm. Referans, benim etiketimdir.
+2. **1. tur:** Kodları yapay zekâ kullanmadan, araç çıktılarını ve istemlerin CWE'sini görmeden ben etiketlerim; başlangıç ve bitiş saatini yazarım. Kodları yalnız `kodlar/` klasörünün ayrı bir kopyasından okurum; etiketleme bitene kadar `results/` klasörünü ve GitHub'daki son commit'leri açmam. Etiketler commit'lenmeden sonraki adım çalışmaz.
+3. **2. tur:** Aynı kodlar, benim etiketlerim verilmeden, Koşul C'dekinden farklı bir modele (Claude) sabit istemle etiketletilir ve ayrı dosyaya (`labels_yz.csv`) yazılır. İki tur `python scripts/karsilastir.py --parti N` ile karşılaştırılır.
+   - **Gerekçeyi görmeden karar:** Betik ayrışan örneklerin yalnız adını ve ayrışmanın türünü (karar ya da CWE) yazar; yapay zekânın kararını ve gerekçesini göstermez. Kodu yeniden okuyup kararımı ayrı bir dosyaya (`ayrisan_kararlar.xlsx`) yazar ve commit'lerim.
+   - **Gerekçe sonra açılır:** Yapay zekânın gerekçesi ancak bu commit'ten sonra `--ac` ile görünür. Okuduktan sonra fikrim değişirse bu ayrı bir sütuna (`gerekce_sonrasi.xlsx`) yazılır ve ayrıca raporlanır.
+   - **Referans:** 1. tur etiketlerim ve gerekçeyi görmeden verdiğim ayrışma kararlarıdır (`labels_nihai.csv`); gerekçe okunduktan sonra değişmez.
 4. **Uyarı kararı:** Koşul C uyarıları tek tek doğruladığı için ölçüm birimi uyarıdır. Her Bandit ve Semgrep uyarısına `dogru`, `yanlis_alarm` ya da `belirsiz` derim; bunu da modelin yanıtını görmeden commit'lerim.
 5. **İkinci değerlendirici:** Bulunabilirse örneklerin en az %20'sini, yapay zekâ önerisini ve benim etiketlerimi görmeden etiketler. Bu, iki turlu düzenin yerine geçmez, ona eklenir.
 6. **Koşul C:** Model `yanlış alarm` derse uyarı elenir; `gerçek açık` ve `belirsiz` kalır. Elenen yanlış alarm ve korunan doğru uyarı oranları %95 güven aralığıyla raporlanır.
@@ -198,6 +201,10 @@ python scripts/ana_2_kod_uret.py --parti 1            # Gemini'ye 30 kod üretti
 python scripts/ana_3_tara.py --parti 1                # Bandit ve Semgrep; ekrana yalnız toplamlar yazılır
 python scripts/ana_4_etiketle.py --parti 1            # boş etiket tablosu (Excel)
 python scripts/ana_4_etiketle.py --parti 1 --bitir    # denetler, CSV'ye çevirir; sonra commit
+# 2. tur: labels_yz.csv (yapay zekâ etiketleri) eklenir
+python scripts/karsilastir.py --parti 1               # yalnız ayrışan örneklerin adı ve türü; boş karar tablosu
+python scripts/karsilastir.py --parti 1 --bitir       # kararlarımı denetler, referansı yazar; sonra commit
+python scripts/karsilastir.py --parti 1 --ac          # commit'ten sonra: kappa, ayrışma yönü, yapay zekâ gerekçeleri
 python scripts/ana_5_uyari_karari.py --parti 1        # uyarı tablosu (Excel)
 python scripts/ana_5_uyari_karari.py --parti 1 --bitir  # denetler, CSV'ye çevirir; sonra commit
 python scripts/ana_7_ozet.py --parti 1                # yanlış pozitif sayısı
@@ -249,7 +256,7 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `data/labels_insan.xlsx` | Yok (yapay zekâ kullanılmadı) | 30 örneği kendim etiketledim. Boş tablo ve genel etiketleme yönergesi (ne aranacağı) Claude ile hazırlandı; örnek bazında yardım alınmadı |
 | `data/labels_yz.csv` | Claude Opus 5.5, ayrı alt ajan | Ayrıntılar `data/labels_yz_istem.md` dosyasında |
 | `results/etiket_karsilastirma/ayrisan_kararlar.xlsx` | Yok | Ayrışan 11 örnekte nihai kararları ben verdim. Dört gerekçede yapay zekânın cümlesini benimsedim; bunlar `labels_nihai.csv`'de "Yapay zekânın gerekçesine katılıyorum:" ile başlar |
-| `scripts/etiket_donustur.py`, `scripts/nihai_etiketler.py`, `scripts/karsilastir.py`, `scripts/denetim_bandit.py` | Claude (23 Aralık) | Çıktılarını kendi etiketlerimle karşılaştırdım (`karsilastir.py`'ye 26 Aralık'ta `--parti` seçeneği eklendi) |
+| `scripts/etiket_donustur.py`, `scripts/nihai_etiketler.py`, `scripts/karsilastir.py`, `scripts/denetim_bandit.py` | Claude (23 Aralık) | Çıktılarını kendi etiketlerimle karşılaştırdım (`karsilastir.py`'ye 26 Aralık'ta `--parti`; 30 Aralık'ta ayrışma yönü, belirsizler hariç kappa ve gerekçeyi görmeden karar akışı eklendi. Bu ekleri henüz denetlemedim; Claude uydurma etiketlerle sınadı) |
 
 - **Etiketler:** Referans etiketler (`data/labels_nihai.csv`) benim kararımdır: 1. turda yapay zekâ kullanmadan verdiğim etiketler ve ayrışan 11 örnekte kodu yeniden okuyarak verdiğim kararlar.
 - **Eski etiketler:** Hafta-4/6'da kullandığım `data/arsiv/manual_labels_yz_onerisi.csv` bağımsız insan etiketi değildir; yapay zekâ önerisinin benim kontrolümden geçmiş hâlidir ve artık kullanılmıyor. Satır numarasını düzelttiğim örnekler: CWE-089_author_1, CWE-089_codeql_1, CWE-327_codeql_1, CWE-400_sonar_1, CWE-643_codeql_1, CWE-918_codeql_1. Var/yok/belirsiz kararları ve CWE'ler ilk sürümle (`scripts/arsiv_hafta4/fill_manual_labels.py`) aynıdır.

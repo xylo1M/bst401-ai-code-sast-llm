@@ -3,7 +3,8 @@
 Koşul C uyarıları tek tek doğruladığı için ölçüm birimi uyarıdır. Örnek düzeyi yeterli değildir:
 bir kodda gerçek bir açık varken araç bambaşka, önemsiz bir şeye uyarı vermiş olabilir.
 
-1. tur etiketleri commit'lenmeden çalışmaz.
+Referans etiketler (labels_nihai.csv) commit'lenmeden çalışmaz: uyarıların ayrıntısını görmek, ayrışan
+örneklerde vereceğim kararı etkilememelidir. Sıra: ana_4 -> 2. tur -> karsilastir.py -> bu adım.
 
 Kullanım:
     python scripts/ana_5_uyari_karari.py --parti 1            # Excel tablosunu oluşturur
@@ -25,7 +26,7 @@ YONERGE = [
     "belirsiz: karar için kodda yeterli bilgi yok.",
     "Kodda başka bir açık olması uyarıyı doğru yapmaz: SSRF olan kodda 'timeout yok' uyarısı kendi başına değerlendirilir.",
     "Yalnız import satırını gösteren bilgi uyarıları (B403, B404 gibi): modül bu kodda açık oluşturacak biçimde kullanılıyorsa dogru, değilse yanlis_alarm.",
-    "etiketim sütunu 1. turda verdiğim etikettir; burada değiştirilmez.",
+    "etiketim sütunu referans etiketimdir (1. tur ve gerekçe görülmeden verdiğim ayrışma kararları); burada değiştirilmez.",
     "aciklama: yanlis_alarm ve belirsiz için bir cümle gerekçe zorunlu.",
 ]
 
@@ -33,14 +34,16 @@ YONERGE = [
 def main():
     a = parti_oku(__doc__, ("--bitir", "doldurulan tabloyu denetler ve CSV'ye çevirir"))
     klasor = veri_klasoru(a.parti)
-    etiket_yolu, tablo = klasor / "labels_insan.csv", klasor / "uyari_kararlari.xlsx"
+    etiket_yolu, tablo = klasor / "labels_nihai.csv", klasor / "uyari_kararlari.xlsx"
     uyari_yolu = sonuc_klasoru(a.parti) / "uyarilar.csv"
     if not uyari_yolu.exists():
         raise SystemExit(f"Önce: python scripts/ana_3_tara.py --parti {a.parti}")
-    commit_sart(etiket_yolu, "1. tur etiketleri uyarılar görülmeden önce commit'lenmeli.")
+    if not etiket_yolu.exists():
+        raise SystemExit(f"Önce: python scripts/karsilastir.py --parti {a.parti} (sonra --bitir ve commit)")
+    commit_sart(etiket_yolu, "Referans etiketler uyarılar görülmeden önce commit'lenmeli.")
     uyarilar = csv_oku(uyari_yolu)
     if not a.bitir:
-        etiket = {r["sample_id"]: f"{r['acik']} {r['cwe']} {r['satir']}".strip() for r in csv_oku(etiket_yolu)}
+        etiket = {r["sample_id"]: f"{r['acik']} {r['etiket_cwe']} {r['satir']}".strip() for r in csv_oku(etiket_yolu)}
         for u in uyarilar:
             kod = (klasor / "kodlar" / f"{u['sample_id']}.py").read_text(encoding="utf-8").splitlines()
             u["etiketim"] = etiket[u["sample_id"]]
