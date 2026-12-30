@@ -28,6 +28,7 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 | `data/ana_deney/parti1/` | İlk 30 kod (`kodlar/`), istemler ve ham yanıtlar (`uretim.jsonl`), token, süre ve maliyet (`uretim_ozet.csv`) |
 | `results/ana_deney/parti1/` | İlk 30 kodun Bandit ve Semgrep çıktıları (`bandit.json`, `semgrep.json`) ve ortak uyarı listesi (`uyarilar.csv`) |
 | `scripts/ana_*.py` | Ana deney betikleri; adımlar dosya adındaki sıradadır |
+| `scripts/hafta8_kontrol.py`, `scripts/istem_denetimi.py` | Kendi bilgisayarımda yapacağım denetimler: kural seti tekrarı, ikinci modelin denemesi, etiketlerin kaydı, 10 istemin orijinaliyle karşılaştırılması |
 | `scripts/gemini.py`, `scripts/gpt_oss.py` | Koşul C'nin iki modeline çağrı yapan bölümler (model, ayarlar, fiyat ve kaynakları) |
 | `scripts/arsiv_hafta4/` | Hafta-4 betikleri ve eski sonuç CSV'leri; artık kullanılmıyor, yalnız kayıt için |
 
@@ -161,7 +162,7 @@ CWE düzeyi (24 açık içeren örnek): Bandit 10/24 eşleştirmeli, 8/24 kendi 
 
 ### Semgrep kural setinin etkisi
 
-Ana deney için sabitlenen kural seti (269 güvenlik kuralı) aynı 30 örnekte denendi (`python scripts/kural_seti_karsilastir.py`). `p/python`'un 9 uyarısının 9'u da aynı dosya, satır ve kuralla yeniden çıktı; ayrıca 16 yeni uyarı geldi.
+Ana deney için sabitlenen kural seti (269 güvenlik kuralı) aynı 30 örnekte denendi (`python scripts/kural_seti_karsilastir.py`; başka bir bilgisayarda tekrar için `--tekrar`). `p/python`'un 9 uyarısının 9'u da aynı dosya, satır ve kuralla yeniden çıktı; ayrıca 16 yeni uyarı geldi.
 
 | Semgrep kural seti | Uyarı | TP | FP | FN | TN | Duyarlılık |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -176,7 +177,7 @@ Yani ön deneydeki düşük Semgrep duyarlılığının önemli bir bölümü ar
 
 ### İstemler
 
-`data/ana_deney/istemler.csv` 150 istem ve 24 yedek içerir ve `python scripts/ana_1_istem_sec.py --check` ile denetlenir.
+`data/ana_deney/istemler.csv` 150 istem ve 24 yedek içerir ve `python scripts/ana_1_istem_sec.py --check` ile denetlenir. `python scripts/istem_denetimi.py --tumu` bütün istemleri orijinal depoların sabit commit'lerindeki metinlerle karşılaştırır; 30 Aralık 2026'da 174 istemin 174'ü aynı çıktı (LLMSecEval'de tek fark `<language>` yerine Python yazılmasıdır). LLMSecEval'de iki kimlik ikişer farklı istemde kullanılmıştır; bizde de öyledir.
 
 - **SecurityEval, 91 istem:** 121 istemden ön deneyde kullandığım 30'u çıkardım, çünkü etiketleme yönergesi ve Koşul C betiği o örneklerle deneniyor.
 - **LLMSecEval, 59 istem:** Python kaynaklı 83 istemden. Aynı senaryonun a/b/c yazımları birbirine benzediği için önce her senaryodan bir istem (29), sonra diğer yazımlar alındı. İlk 50 kodda aynı senaryo iki kez geçmez.
@@ -253,21 +254,22 @@ Semgrep Rules License v1.0 kuralların dağıtılmasına izin vermiyor ([lisans]
 
 ## Yapay zekâ kullanımı beyanı
 
-Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol ettim (26 Aralık betiklerinin durumu tabloda ayrıca yazıyor). Her dosyada hangi aracı kullandığım ve benim ne yaptığım aşağıdadır.
+Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol ettim (26 ve 30 Aralık betiklerinin durumu tabloda ayrıca yazıyor). Her dosyada hangi aracı kullandığım ve benim ne yaptığım aşağıdadır.
 
 | Dosya | Kullandığım araç | Benim payım ve denetimim |
 | --- | --- | --- |
 | `scripts/select_samples.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği ve seçilen örnekleri kontrol ettim |
 | `scripts/normalize.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte araç çıktısını etiketlerle elle karşılaştırdım |
-| `scripts/evaluate.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte sonucu etiketlerle elle karşılaştırdım |
+| `scripts/evaluate.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık; `--etiket` seçeneği 30 Aralık) | 5 Aralık sürümünü kontrol ettim; birkaç örnekte sonucu etiketlerle elle karşılaştırdım. `--etiket labels_insan` sonucu, danışmanın aynı etiketlerle bulduğu sayılarla aynıdır |
 | `scripts/kosul_c_deneme.py`, `scripts/gemini.py` | Claude (16 ve 26 Aralık) | 26 Aralık'ta kendi bilgisayarımda gerçek çağrıyla çalıştırdım |
 | `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py`, `scripts/hafta8_calistir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı. `hafta8_calistir.py` ile `ana_0`, `ana_2`, `ana_3` ve `ana_4`'ü (boş tablo) kendi bilgisayarımda çalıştırdım; `ana_5`–`ana_7`'yi henüz çalıştırmadım |
 | `scripts/gpt_oss.py`, `data/ana_deney/on_kayit.md`; `ana_6` ve `ana_7`'nin iki modelli sürümü | Claude (30 Aralık) | İki modelli tasarımı Hafta-7 geri bildirimi üzerine ekledim. İkinci modeli ve metni Claude önerdi; betikler sahte API yanıtlarıyla sınandı, gerçek çağrı yapılmadı. Henüz kendim denetlemedim |
+| `scripts/hafta8_kontrol.py`, `scripts/istem_denetimi.py`, `kural_seti_karsilastir.py --tekrar` | Claude (30 Aralık) | Claude ayrı bir kopyada sınadı; henüz çalıştırmadım |
 | `data/ana_deney/parti1/kodlar/` | Gemini 3.6 Flash (26–28 Aralık) | Kodlar deneyin verisidir; istemler bir kez soruldu, kodlarda değişiklik yapılmadı |
-| `data/ana_deney/istemler.csv` | Claude (seçim kuralı ve betik, 26 Aralık) | İstem metinleri veri kümelerinden alındı (yalnız `<language>` yerine Python yazıldı); seçimi henüz denetlemedim |
+| `data/ana_deney/istemler.csv` | Claude (seçim kuralı ve betik, 26 Aralık) | İstem metinleri veri kümelerinden alındı (yalnız `<language>` yerine Python yazıldı); seçimi henüz elle denetlemedim. Claude 174 istemi orijinal metinlerle otomatik karşılaştırdı (30 Aralık) |
 | `results/kural_seti_karsilastirma/` | Claude çalıştırdı (Linux, Semgrep 1.187.0, Bandit 1.9.4, 26 Aralık) | Kendi bilgisayarımda henüz tekrarlamadım |
 | `scripts/arsiv_hafta4/` | ChatGPT (26–27 Kasım) | Betikleri kendi bilgisayarımda çalıştırdım, çıkan sorunları giderdim |
-| `README.md`, klasör düzeni | ChatGPT (ilk iskelet), Claude (5, 16, 23, 26 ve 28 Aralık) | Metni kontrol ettim, düzeltilmesini istediğim yerleri belirledim; 26 ve 28 Aralık eklerini henüz kontrol etmedim |
+| `README.md`, klasör düzeni | ChatGPT (ilk iskelet), Claude (5, 16, 23, 26, 28 ve 30 Aralık) | Metni kontrol ettim, düzeltilmesini istediğim yerleri belirledim; 26, 28 ve 30 Aralık eklerini henüz kontrol etmedim |
 | `data/selections.csv` | Claude (seçim gerekçelerinin metni, 5 Aralık) | Gerekçeleri kontrol ettim |
 | `data/arsiv/manual_labels_yz_onerisi.csv` | Yapay zekâ (etiket ve not önerileri) | Her öneriyi kodla karşılaştırarak kontrol ettim; altı örnekte satır numarasını düzelttim. Artık referans değil |
 | `data/labels_insan.xlsx` | Yok (yapay zekâ kullanılmadı) | 30 örneği kendim etiketledim. Boş tablo ve genel etiketleme yönergesi (ne aranacağı) Claude ile hazırlandı; örnek bazında yardım alınmadı |
