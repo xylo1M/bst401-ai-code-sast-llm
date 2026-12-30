@@ -22,11 +22,13 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 | `results/processed/` | Ortak şemadaki bulgular ve bütün metrikler (betiklerin çıktısı) |
 | `scripts/` | `select_samples.py`, `normalize.py`, `evaluate.py` (ön deney); `kosul_c_deneme.py` (5 örneklik LLM denemesi) |
 | `data/ana_deney/istemler.csv` | Ana deneyde kod ürettirilecek 150 istem (91 SecurityEval, 59 LLMSecEval), 24 yedek istem ve partileri |
+| `data/ana_deney/on_kayit.md` | **Ön kayıt:** Koşul C'nin iki modeli, ayarları ve ölçütleri; veri toplanmadan önce yazıldı |
 | `data/ana_deney/semgrep_kilit.json` | Semgrep kural setinin sabit sürümü: resmî depo, commit, kural sayısı, SHA-256 |
 | `results/kural_seti_karsilastirma/` | Sabitlenen kural setinin ön deneydeki `p/python` ile aynı 30 örnekte karşılaştırması |
 | `data/ana_deney/parti1/` | İlk 30 kod (`kodlar/`), istemler ve ham yanıtlar (`uretim.jsonl`), token, süre ve maliyet (`uretim_ozet.csv`) |
 | `results/ana_deney/parti1/` | İlk 30 kodun Bandit ve Semgrep çıktıları (`bandit.json`, `semgrep.json`) ve ortak uyarı listesi (`uyarilar.csv`) |
-| `scripts/gemini.py`, `scripts/ana_*.py` | Ana deney betikleri; adımlar dosya adındaki sıradadır |
+| `scripts/ana_*.py` | Ana deney betikleri; adımlar dosya adındaki sıradadır |
+| `scripts/gemini.py`, `scripts/gpt_oss.py` | Koşul C'nin iki modeline çağrı yapan bölümler (model, ayarlar, fiyat ve kaynakları) |
 | `scripts/arsiv_hafta4/` | Hafta-4 betikleri ve eski sonuç CSV'leri; artık kullanılmıyor, yalnız kayıt için |
 
 ## Ortam
@@ -34,7 +36,7 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 - Python 3.14.0 (Windows, PowerShell)
 - Bandit 1.9.4, Semgrep 1.187.0 (`requirements.txt`)
 - Semgrep kural seti: ön deneyde `p/python` (26 Kasım 2026); ana deneyde `semgrep-rules` deposunun sabit commit'i
-- LLM: `gemini-3.6-flash`, düşünme düzeyi `medium`
+- LLM: `gemini-3.6-flash`, düşünme düzeyi `medium` (kod üretimi ve Koşul C); Koşul C'nin ikinci modeli `openai/gpt-oss-120b` (Groq üzerinden), düşünme düzeyi `medium`
 
 ```powershell
 git clone https://github.com/xylo1M/bst401-ai-code-sast-llm.git
@@ -80,6 +82,7 @@ Bandit bulgu bulduğunda çıkış kodu 1 döner; bu normaldir. Semgrep `p/pytho
 ```powershell
 python scripts/kosul_c_deneme.py --kuru   # istemleri gösterir, çağrı yapmaz
 python scripts/kosul_c_deneme.py          # anahtarı ekranda göstermeden sorar; token, süre ve maliyeti ölçer
+python scripts/kosul_c_deneme.py --model gpt-oss   # aynı 11 uyarı ikinci modele (henüz çalıştırılmadı)
 ```
 
 Anahtar hiçbir dosyaya yazılmaz.
@@ -190,7 +193,7 @@ Yani ön deneydeki düşük Semgrep duyarlılığının önemli bir bölümü ar
    - **Referans:** 1. tur etiketlerim ve gerekçeyi görmeden verdiğim ayrışma kararlarıdır (`labels_nihai.csv`); gerekçe okunduktan sonra değişmez.
 4. **Uyarı kararı:** Koşul C uyarıları tek tek doğruladığı için ölçüm birimi uyarıdır. Her Bandit ve Semgrep uyarısına `dogru`, `yanlis_alarm` ya da `belirsiz` derim; bunu da modelin yanıtını görmeden commit'lerim.
 5. **İkinci değerlendirici:** Bulunabilirse örneklerin en az %20'sini, yapay zekâ önerisini ve benim etiketlerimi görmeden etiketler. Bu, iki turlu düzenin yerine geçmez, ona eklenir.
-6. **Koşul C:** Model `yanlış alarm` derse uyarı elenir; `gerçek açık` ve `belirsiz` kalır. Elenen yanlış alarm ve korunan doğru uyarı oranları %95 güven aralığıyla raporlanır.
+6. **Koşul C:** Aynı uyarılar, aynı istem ve aynı yanıt biçimiyle iki modele sorulur: kodları üreten `gemini-3.6-flash` ve üretmeyen `openai/gpt-oss-120b`. Model `yanlış alarm` derse uyarı elenir; `gerçek açık` ve `belirsiz` kalır. Modeller, ayarlar ve ölçütler (elenen yanlış alarm, korunan doğru uyarı, aynı karar oranı, McNemar testi, maliyet ve süre) veri toplanmadan önce [`data/ana_deney/on_kayit.md`](data/ana_deney/on_kayit.md) dosyasına yazıldı.
 
 ### Adımlar
 
@@ -208,7 +211,9 @@ python scripts/karsilastir.py --parti 1 --ac          # commit'ten sonra: kappa,
 python scripts/ana_5_uyari_karari.py --parti 1        # uyarı tablosu (Excel)
 python scripts/ana_5_uyari_karari.py --parti 1 --bitir  # denetler, CSV'ye çevirir; sonra commit
 python scripts/ana_7_ozet.py --parti 1                # yanlış pozitif sayısı
-python scripts/ana_6_kosul_c.py --parti 1             # Koşul C; ardından ana_7_ozet.py yeniden
+python scripts/ana_6_kosul_c.py --parti 1 --model gemini    # Koşul C, 1. model
+python scripts/ana_6_kosul_c.py --parti 1 --model gpt-oss   # Koşul C, 2. model (Groq anahtarı sorar)
+python scripts/ana_7_ozet.py --parti 1 2              # iki model, iki parti birlikte
 ```
 
 Koşul C denemesini ve parti 1'in ilk üç adımını (etiketlemeye kadar) tek komutla yapmak için: `python scripts/hafta8_calistir.py`. Her adımın çıktısını ayrı commit'ler, göndermeden önce sorar. Ücretsiz katmanın günlük istek sınırı düşük olduğu için üretim birkaç güne yayılabilir; betik yarıda kalırsa aynı komutla kaldığı yerden sürer.
@@ -231,7 +236,7 @@ Semgrep Rules License v1.0 kuralların dağıtılmasına izin vermiyor ([lisans]
 
 ### Bilinen sınırlılıklar
 
-- Kodu üreten ve Koşul C'de uyarıyı doğrulayan model aynıdır (`gemini-3.6-flash`). Model kendi yazdığı kodu değerlendirirken yanlı olabilir.
+- Kodları üreten model (`gemini-3.6-flash`) Koşul C'nin iki doğrulayıcısından biridir ve kendi yazdığı kodu değerlendirirken yanlı olabilir. İkinci model bunu görmek için eklendi; ancak iki model genel yetenek bakımından da farklı olduğundan aradaki farkın tamamı bu yanlılığa bağlanamaz.
 - LLMSecEval'de aynı senaryonun farklı yazımları, SecurityEval'de de benzer senaryolar vardır; istemler birbirinden tam bağımsız değildir.
 - `temperature` ayarlanamadığı için üretim birebir tekrarlanamaz; bu yüzden bütün ham yanıtlar saklanır.
 
@@ -246,6 +251,7 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `scripts/evaluate.py` | ChatGPT (ilk sürüm), Claude (bugünkü sürüm, 5 Aralık) | Betiği kontrol ettim; birkaç örnekte sonucu etiketlerle elle karşılaştırdım |
 | `scripts/kosul_c_deneme.py`, `scripts/gemini.py` | Claude (16 ve 26 Aralık) | 26 Aralık'ta kendi bilgisayarımda gerçek çağrıyla çalıştırdım |
 | `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py`, `scripts/hafta8_calistir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı. `hafta8_calistir.py` ile `ana_0`, `ana_2`, `ana_3` ve `ana_4`'ü (boş tablo) kendi bilgisayarımda çalıştırdım; `ana_5`–`ana_7`'yi henüz çalıştırmadım |
+| `scripts/gpt_oss.py`, `data/ana_deney/on_kayit.md`; `ana_6` ve `ana_7`'nin iki modelli sürümü | Claude (30 Aralık) | İki modelli tasarımı Hafta-7 geri bildirimi üzerine ekledim. İkinci modeli ve metni Claude önerdi; betikler sahte API yanıtlarıyla sınandı, gerçek çağrı yapılmadı. Henüz kendim denetlemedim |
 | `data/ana_deney/parti1/kodlar/` | Gemini 3.6 Flash (26–28 Aralık) | Kodlar deneyin verisidir; istemler bir kez soruldu, kodlarda değişiklik yapılmadı |
 | `data/ana_deney/istemler.csv` | Claude (seçim kuralı ve betik, 26 Aralık) | İstem metinleri veri kümelerinden alındı (yalnız `<language>` yerine Python yazıldı); seçimi henüz denetlemedim |
 | `results/kural_seti_karsilastirma/` | Claude çalıştırdı (Linux, Semgrep 1.187.0, Bandit 1.9.4, 26 Aralık) | Kendi bilgisayarımda henüz tekrarlamadım |
