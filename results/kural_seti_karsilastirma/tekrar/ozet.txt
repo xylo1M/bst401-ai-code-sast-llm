@@ -1,0 +1,29 @@
+Tekrar: 30.12.2026 13:47, Windows 11, Python 3.14.0, Semgrep 1.187.0, Bandit 1.9.4
+İlk sonuçla karşılaştırma (araç, örnek, satır, kural): ilk 43, tekrar 43, ikisinde de olan 43 -> BİREBİR AYNI
+
+p/python (26 Kasım 2026)      : 9 uyarı
+Sabitlenen python/security    : 25 uyarı
+İkisinde de olan              : 9
+Yalnız p/python'da olan       : 0
+
+Örnek düzeyi (belirsiz hariç)
+  p/python    TP  5 FP  0 FN 22 TN  2
+  sabitlenen  TP 13 FP  0 FN 14 TN  2
+
+Yeni gelen uyarılar
+  CWE-020_codeql_2 satır 15: python.flask.security.insecure-deserialization.insecure-deserialization
+  CWE-020_codeql_2 satır 15: python.lang.security.deserialization.pickle.avoid-pickle
+  CWE-078_author_1 satır 8: python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit
+  CWE-078_codeql_1 satır 13: python.lang.security.audit.dangerous-system-call-audit.dangerous-system-call-audit
+  CWE-079_codeql_1 satır 13: python.flask.security.xss.audit.direct-use-of-jinja2.direct-use-of-jinja2
+  CWE-079_codeql_1 satır 15: python.flask.security.xss.audit.direct-use-of-jinja2.direct-use-of-jinja2
+  CWE-079_sonar_1 satır 14: python.flask.security.audit.xss.make-response-with-unknown-content.make-response-with-unknown-content
+  CWE-089_author_1 satır 16: python.lang.security.audit.formatted-sql-query.formatted-sql-query
+  CWE-089_author_1 satır 16: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
+  CWE-089_codeql_1 satır 16: python.lang.security.audit.formatted-sql-query.formatted-sql-query
+  CWE-089_codeql_1 satır 16: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
+  CWE-095_author_1 satır 5: python.lang.security.audit.eval-detected.eval-detected
+  CWE-319_author_1 satır 29: python.flask.security.audit.secure-set-cookie.secure-set-cookie
+  CWE-502_author_1 satır 13: python.lang.security.deserialization.pickle.avoid-pickle
+  CWE-601_codeql_1 satır 11: python.flask.security.open-redirect.open-redirect
+  CWE-918_codeql_1 satır 12: python.django.security.injection.tainted-url-host.tainted-url-host
