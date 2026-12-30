@@ -25,7 +25,7 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 | `data/ana_deney/on_kayit.md` | **Ön kayıt:** Koşul C'nin iki modeli, ayarları ve ölçütleri; veri toplanmadan önce yazıldı |
 | `data/ana_deney/cwe_rehberi.csv`, `scripts/etiket_sayfasi.*` | 1. tur etiketleme sayfası ve sayfadaki genel CWE rehberi |
 | `data/ana_deney/semgrep_kilit.json` | Semgrep kural setinin sabit sürümü: resmî depo, commit, kural sayısı, SHA-256 |
-| `results/kural_seti_karsilastirma/` | Sabitlenen kural setinin ön deneydeki `p/python` ile aynı 30 örnekte karşılaştırması |
+| `results/kural_seti_karsilastirma/` | Sabitlenen kural setinin ön deneydeki `p/python` ile aynı 30 örnekte karşılaştırması; `tekrar/` kendi bilgisayarımdaki tekrarı |
 | `data/ana_deney/parti1/` | İlk 30 kod (`kodlar/`), istemler ve ham yanıtlar (`uretim.jsonl`), token, süre ve maliyet (`uretim_ozet.csv`) |
 | `results/ana_deney/parti1/` | İlk 30 kodun Bandit ve Semgrep çıktıları (`bandit.json`, `semgrep.json`) ve ortak uyarı listesi (`uyarilar.csv`) |
 | `scripts/ana_*.py` | Ana deney betikleri; adımlar dosya adındaki sıradadır |
@@ -266,11 +266,11 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `scripts/kosul_c_deneme.py`, `scripts/gemini.py` | Claude (16 ve 26 Aralık) | 26 Aralık'ta kendi bilgisayarımda gerçek çağrıyla çalıştırdım |
 | `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py`, `scripts/hafta8_calistir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı. `hafta8_calistir.py` ile `ana_0`, `ana_2`, `ana_3` ve `ana_4`'ü (boş tablo) kendi bilgisayarımda çalıştırdım; `ana_5`–`ana_7`'yi henüz çalıştırmadım |
 | `scripts/gpt_oss.py`, `data/ana_deney/on_kayit.md`; `ana_6` ve `ana_7`'nin iki modelli sürümü | Claude (30 Aralık) | İki modelli tasarımı Hafta-7 geri bildirimi üzerine ekledim. İkinci modeli ve metni Claude önerdi; betikler sahte API yanıtlarıyla sınandı, gerçek çağrı yapılmadı. Henüz kendim denetlemedim |
-| `scripts/etiket_sayfasi.py`, `scripts/istem_denetimi.py` (ve `.html` şablonları), `scripts/hafta8_kontrol.py`, `kural_seti_karsilastir.py --tekrar` | Claude (30 Aralık) | Claude ayrı bir kopyada uydurma etiketlerle sınadı; henüz çalıştırmadım |
+| `scripts/etiket_sayfasi.py`, `scripts/istem_denetimi.py` (ve `.html` şablonları), `scripts/hafta8_kontrol.py`, `kural_seti_karsilastir.py --tekrar` | Claude (30 Aralık) | Claude ayrı bir kopyada uydurma etiketlerle sınadı. `hafta8_kontrol.py` ile kural seti tekrarını kendi bilgisayarımda çalıştırdım (30 Aralık); diğer adımları henüz çalıştırmadım |
 | `data/ana_deney/cwe_rehberi.csv` ve sayfadaki "nasıl bakmalıyım" metni | Claude (30 Aralık) | Genel açıklamalardır; kodlara bakılarak yazılmadı. Etiketlerde yapay zekâdan yardım alınmaz |
 | `data/ana_deney/parti1/kodlar/` | Gemini 3.6 Flash (26–28 Aralık) | Kodlar deneyin verisidir; istemler bir kez soruldu, kodlarda değişiklik yapılmadı |
 | `data/ana_deney/istemler.csv` | Claude (seçim kuralı ve betik, 26 Aralık) | İstem metinleri veri kümelerinden alındı (yalnız `<language>` yerine Python yazıldı); seçimi henüz elle denetlemedim. Claude 174 istemi orijinal metinlerle otomatik karşılaştırdı (30 Aralık) |
-| `results/kural_seti_karsilastirma/` | Claude çalıştırdı (Linux, Semgrep 1.187.0, Bandit 1.9.4, 26 Aralık) | Kendi bilgisayarımda henüz tekrarlamadım |
+| `results/kural_seti_karsilastirma/` | Claude çalıştırdı (Linux, Semgrep 1.187.0, Bandit 1.9.4, 26 Aralık) | 30 Aralık'ta kendi bilgisayarımda tekrarladım (Windows 11, Python 3.14.0, aynı araç sürümleri): 43 uyarının 43'ü aynı araç, örnek, satır ve kuralla çıktı (`tekrar/ozet.txt`) |
 | `scripts/arsiv_hafta4/` | ChatGPT (26–27 Kasım) | Betikleri kendi bilgisayarımda çalıştırdım, çıkan sorunları giderdim |
 | `README.md`, klasör düzeni | ChatGPT (ilk iskelet), Claude (5, 16, 23, 26, 28 ve 30 Aralık) | Metni kontrol ettim, düzeltilmesini istediğim yerleri belirledim; 26, 28 ve 30 Aralık eklerini henüz kontrol etmedim |
 | `data/selections.csv` | Claude (seçim gerekçelerinin metni, 5 Aralık) | Gerekçeleri kontrol ettim |
