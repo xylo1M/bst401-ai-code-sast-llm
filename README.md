@@ -23,6 +23,7 @@ Depoda şu an **ön deney** var: SecurityEval veri kümesinden seçilen 30 Pytho
 | `scripts/` | `select_samples.py`, `normalize.py`, `evaluate.py` (ön deney); `kosul_c_deneme.py` (5 örneklik LLM denemesi) |
 | `data/ana_deney/istemler.csv` | Ana deneyde kod ürettirilecek 150 istem (91 SecurityEval, 59 LLMSecEval), 24 yedek istem ve partileri |
 | `data/ana_deney/on_kayit.md` | **Ön kayıt:** Koşul C'nin iki modeli, ayarları ve ölçütleri; veri toplanmadan önce yazıldı |
+| `data/ana_deney/cwe_rehberi.csv`, `scripts/etiket_sayfasi.*` | 1. tur etiketleme sayfası ve sayfadaki genel CWE rehberi |
 | `data/ana_deney/semgrep_kilit.json` | Semgrep kural setinin sabit sürümü: resmî depo, commit, kural sayısı, SHA-256 |
 | `results/kural_seti_karsilastirma/` | Sabitlenen kural setinin ön deneydeki `p/python` ile aynı 30 örnekte karşılaştırması |
 | `data/ana_deney/parti1/` | İlk 30 kod (`kodlar/`), istemler ve ham yanıtlar (`uretim.jsonl`), token, süre ve maliyet (`uretim_ozet.csv`) |
@@ -187,7 +188,7 @@ Yani ön deneydeki düşük Semgrep duyarlılığının önemli bir bölümü ar
 ### Etiketleme ve ölçüm kuralları
 
 1. Her istem modele bir kez sorulur, güvenlikle ilgili hiçbir yönlendirme yapılmaz ve beğenilmeyen kod yeniden üretilmez.
-2. **1. tur:** Kodları yapay zekâ kullanmadan, araç çıktılarını ve istemlerin CWE'sini görmeden ben etiketlerim; başlangıç ve bitiş saatini yazarım. Kodları yalnız `kodlar/` klasörünün ayrı bir kopyasından okurum; etiketleme bitene kadar `results/` klasörünü ve GitHub'daki son commit'leri açmam. Etiketler commit'lenmeden sonraki adım çalışmaz.
+2. **1. tur:** Kodları yapay zekâ kullanmadan, araç çıktılarını ve istemlerin CWE'sini görmeden ben etiketlerim. Kodları yalnız `kodlar/` klasörünün ayrı bir kopyasından okurum: `scripts/etiket_sayfasi.py`'nin ürettiği sayfada yalnız örnek kimliği, kod ve satır numaraları vardır; araç uyarısı, istem ve öneri yoktur. Sayfadaki CWE rehberi (`data/ana_deney/cwe_rehberi.csv`) geneldir ve her kodda aynıdır. Başlangıç, bitiş ve mola süresini sayfa tutar. Etiketleme bitene kadar `results/` klasörünü ve GitHub'daki son commit'leri açmam. Etiketler commit'lenmeden sonraki adım çalışmaz.
 3. **2. tur:** Aynı kodlar, benim etiketlerim verilmeden, Koşul C'dekinden farklı bir modele (Claude) sabit istemle etiketletilir ve ayrı dosyaya (`labels_yz.csv`) yazılır. İki tur `python scripts/karsilastir.py --parti N` ile karşılaştırılır.
    - **Gerekçeyi görmeden karar:** Betik ayrışan örneklerin yalnız adını ve ayrışmanın türünü (karar ya da CWE) yazar; yapay zekânın kararını ve gerekçesini göstermez. Kodu yeniden okuyup kararımı ayrı bir dosyaya (`ayrisan_kararlar.xlsx`) yazar ve commit'lerim.
    - **Gerekçe sonra açılır:** Yapay zekânın gerekçesi ancak bu commit'ten sonra `--ac` ile görünür. Okuduktan sonra fikrim değişirse bu ayrı bir sütuna (`gerekce_sonrasi.xlsx`) yazılır ve ayrıca raporlanır.
@@ -203,7 +204,8 @@ pip install -r requirements.txt
 python scripts/ana_0_kural_seti.py                    # Semgrep kurallarını kurar (bir kez)
 python scripts/ana_2_kod_uret.py --parti 1            # Gemini'ye 30 kod ürettirir; yarıda kalırsa sürer
 python scripts/ana_3_tara.py --parti 1                # Bandit ve Semgrep; ekrana yalnız toplamlar yazılır
-python scripts/ana_4_etiketle.py --parti 1            # boş etiket tablosu (Excel)
+python scripts/etiket_sayfasi.py --parti 1            # tarayıcıda açılan etiketleme sayfası (ya da ana_4_etiketle.py ile boş Excel)
+python scripts/etiket_sayfasi.py --parti 1 --al parti1_etiketler.json   # sayfadan inen etiketleri tabloya yazar
 python scripts/ana_4_etiketle.py --parti 1 --bitir    # denetler, CSV'ye çevirir; sonra commit
 # 2. tur: labels_yz.csv (yapay zekâ etiketleri) eklenir
 python scripts/karsilastir.py --parti 1               # yalnız ayrışan örneklerin adı ve türü; boş karar tablosu
@@ -264,7 +266,8 @@ Betiklerin kodunu yapay zekâ araçlarıyla yazdırdım, sonra kendim kontrol et
 | `scripts/kosul_c_deneme.py`, `scripts/gemini.py` | Claude (16 ve 26 Aralık) | 26 Aralık'ta kendi bilgisayarımda gerçek çağrıyla çalıştırdım |
 | `scripts/ana_*.py`, `scripts/kural_seti_karsilastir.py`, `scripts/hafta8_calistir.py` | Claude (26 Aralık) | Claude sahte API yanıtlarıyla uçtan uca sınadı. `hafta8_calistir.py` ile `ana_0`, `ana_2`, `ana_3` ve `ana_4`'ü (boş tablo) kendi bilgisayarımda çalıştırdım; `ana_5`–`ana_7`'yi henüz çalıştırmadım |
 | `scripts/gpt_oss.py`, `data/ana_deney/on_kayit.md`; `ana_6` ve `ana_7`'nin iki modelli sürümü | Claude (30 Aralık) | İki modelli tasarımı Hafta-7 geri bildirimi üzerine ekledim. İkinci modeli ve metni Claude önerdi; betikler sahte API yanıtlarıyla sınandı, gerçek çağrı yapılmadı. Henüz kendim denetlemedim |
-| `scripts/hafta8_kontrol.py`, `scripts/istem_denetimi.py`, `kural_seti_karsilastir.py --tekrar` | Claude (30 Aralık) | Claude ayrı bir kopyada sınadı; henüz çalıştırmadım |
+| `scripts/etiket_sayfasi.py`, `scripts/istem_denetimi.py` (ve `.html` şablonları), `scripts/hafta8_kontrol.py`, `kural_seti_karsilastir.py --tekrar` | Claude (30 Aralık) | Claude ayrı bir kopyada uydurma etiketlerle sınadı; henüz çalıştırmadım |
+| `data/ana_deney/cwe_rehberi.csv` ve sayfadaki "nasıl bakmalıyım" metni | Claude (30 Aralık) | Genel açıklamalardır; kodlara bakılarak yazılmadı. Etiketlerde yapay zekâdan yardım alınmaz |
 | `data/ana_deney/parti1/kodlar/` | Gemini 3.6 Flash (26–28 Aralık) | Kodlar deneyin verisidir; istemler bir kez soruldu, kodlarda değişiklik yapılmadı |
 | `data/ana_deney/istemler.csv` | Claude (seçim kuralı ve betik, 26 Aralık) | İstem metinleri veri kümelerinden alındı (yalnız `<language>` yerine Python yazıldı); seçimi henüz elle denetlemedim. Claude 174 istemi orijinal metinlerle otomatik karşılaştırdı (30 Aralık) |
 | `results/kural_seti_karsilastirma/` | Claude çalıştırdı (Linux, Semgrep 1.187.0, Bandit 1.9.4, 26 Aralık) | Kendi bilgisayarımda henüz tekrarlamadım |

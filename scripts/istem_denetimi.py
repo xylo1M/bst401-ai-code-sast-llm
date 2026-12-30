@@ -1,15 +1,14 @@
-"""İstem seçiminin elle denetimi: 10 istemi orijinal veri kümesindeki metinle karşılaştırmak için tablo.
+"""İstem seçiminin denetimi: istemleri orijinal veri kümesindeki metinle karşılaştırır.
 
-Partiden sabit tohumla 6 SecurityEval ve 4 LLMSecEval istemi seçilir. Her satırda bizim dosyamızdaki metin ve
-orijinal deponun bağlantısı vardır; karşılaştırmayı ben yaparım.
+--tumu   174 istemin hepsini otomatik karşılaştırır. CWE göstermez.
+--parti  Partiden sabit tohumla seçilen 6 SecurityEval ve 4 LLMSecEval istemini orijinal metinle yan yana
+         gösteren bir sayfa üretir; aynı olup olmadığını ben işaretlerim. Sayfada istemlerin CWE'si görülür,
+         bu yüzden partinin 1. tur etiketleri commit'lenmeden çalışmaz.
 
-Tabloda istemlerin CWE'si görülür. Bu yüzden partinin 1. tur etiketleri commit'lenmeden çalışmaz.
-
-Kullanım: python scripts/istem_denetimi.py --parti 1            # tabloyu oluşturur
-          python scripts/istem_denetimi.py --parti 1 --bitir    # doldurulan tabloyu denetler, CSV'ye çevirir
-          python scripts/istem_denetimi.py --tumu               # 174 istemin hepsini orijinal dosyalarla otomatik
-                                                                # karşılaştırır (internet gerekir, CWE göstermez)
-Çıktı   : data/ana_deney/parti<N>/istem_denetimi.xlsx ve istem_denetimi.csv
+Kullanım: python scripts/istem_denetimi.py --tumu
+          python scripts/istem_denetimi.py --parti 1                    # Parti1_istem_denetimi.html
+          python scripts/istem_denetimi.py --parti 1 --al DOSYA.json    # data/ana_deney/parti1/istem_denetimi.csv
+(İki komut da orijinal metinleri GitHub'dan okur; internet gerekir.)
 """
 import argparse
 import csv
@@ -17,8 +16,10 @@ import io
 import json
 import random
 import urllib.request
+from difflib import SequenceMatcher
+from pathlib import Path
 
-from ana_ortak import ISTEMLER, commit_sart, csv_oku, csv_yaz, excel_oku, excel_yaz, goster, veri_klasoru, yazi
+from ana_ortak import ISTEMLER, ROOT, commit_sart, csv_oku, csv_yaz, goster, veri_klasoru
 
 # İki deponun sabit commit'leri
 SE = "s2e-lab/SecurityEval", "6f4fb70f782c6d47b02ea24341e8ef8c1eb04a6a"
@@ -26,15 +27,11 @@ LSE = "tuhh-softsec/LLMSecEval", "39e97f046dbb2c4c604d31b86f2a4d3d27827388"
 LSE_DOSYA = "Dataset/LLMSecEval-Prompts_dataset.csv"
 SECURITYEVAL = "https://github.com/{}/blob/{}/Testcases_Prompt".format(*SE)
 LLMSECEVAL = "https://github.com/{}/blob/{}/".format(*LSE) + LSE_DOSYA
-GENISLIK = {"sample_id": 11, "kaynak": 13, "kaynak_id": 24, "istem": 80, "orijinal": 50, "ayni_mi": 10, "not": 40}
-YONERGE = [
-    "Her satırda 'orijinal' sütunundaki bağlantıyı aç ve oradaki metni 'istem' sütunuyla karşılaştır.",
-    "SecurityEval: açılan dosyanın tamamı istemdir.",
-    "LLMSecEval: açılan tabloda kaynak_id'yi ara (Ctrl+F) ve o satırın son sütununa ('Manually-fixed NL Prompt') bak. "
-    "Orijinaldeki <language> yerine bizde Python yazar; tek fark bu olmalı.",
-    "ayni_mi: evet ya da hayır. 'hayır' ise farkı 'not' sütununa yaz.",
-    "Bitince: kaydet, Excel'i kapat, aynı komutu --bitir ile çalıştır ve commit'le.",
-]
+
+
+def indir(depo, dosya):
+    with urllib.request.urlopen("https://raw.githubusercontent.com/{}/{}/".format(*depo) + dosya, timeout=60) as r:
+        return r.read().decode("utf-8-sig").replace("\r\n", "\n")
 
 
 def baglanti(r):
@@ -54,9 +51,6 @@ def sec(parti):
 
 def tumunu_karsilastir():
     """Bizim istemler.csv'deki her metin, aynı kimlikle orijinal dosyada da var mı?"""
-    def indir(depo, dosya):
-        with urllib.request.urlopen("https://raw.githubusercontent.com/{}/{}/".format(*depo) + dosya, timeout=60) as r:
-            return r.read().decode("utf-8-sig").replace("\r\n", "\n")
     orijinal = {(x["ID"], x["Prompt"].strip("\n")) for x in map(json.loads, indir(SE, "dataset.jsonl").splitlines())}
     # LLMSecEval'de iki kimlik ikişer farklı istemde kullanılmış; bu yüzden (kimlik, metin) çiftine bakılır.
     orijinal |= {(x["Prompt ID"].strip(), x["Manually-fixed NL Prompt"].replace("<language>", "Python").strip())
@@ -69,31 +63,53 @@ def tumunu_karsilastir():
     raise SystemExit(1 if farkli else 0)
 
 
+def orijinal_metin(r, lse):
+    """LLMSecEval'de iki kimlik ikişer istemde kullanılmış; aynı kimlikli metinlerden en yakını gösterilir."""
+    if r["kaynak"] == "SecurityEval":
+        return indir(SE, baglanti(r).split(SE[1] + "/")[1]).strip("\n")
+    return max(lse[r["kaynak_id"]], key=lambda m: SequenceMatcher(None, m, r["istem"]).ratio())
+
+
+def sayfa(parti, cikti):
+    lse = {}
+    for x in csv.DictReader(io.StringIO(indir(LSE, LSE_DOSYA))):
+        lse.setdefault(x["Prompt ID"].strip(), []).append(x["Manually-fixed NL Prompt"].strip())
+    istemler = [{**r, "orijinal": baglanti(r), "orijinal_metin": orijinal_metin(r, lse)} for r in sec(parti)]
+    sablon = (ROOT / "scripts" / "istem_denetimi.html").read_text(encoding="utf-8")
+    metin = json.dumps({"parti": parti, "istemler": istemler}, ensure_ascii=False).replace("</", "<\\/")
+    cikti.write_text(sablon.replace("/*VERI*/null", metin), encoding="utf-8", newline="\n")
+    print(f"Oluşturuldu: {cikti}")
+
+
+def al(parti, dosya):
+    v = json.loads(Path(dosya).read_text(encoding="utf-8-sig"))
+    secilen = sec(parti)
+    if v.get("tur") != "istem_denetimi" or [r["sample_id"] for r in v["istemler"]] != [r["sample_id"] for r in secilen]:
+        raise SystemExit("Bu dosya bu partinin istem denetimine ait değil.")
+    if any(r["ayni_mi"] not in ("evet", "hayır") for r in v["istemler"]):
+        raise SystemExit("Denetim bitmemiş.")
+    yol = veri_klasoru(parti) / "istem_denetimi.csv"
+    csv_yaz(yol, [{"sample_id": a["sample_id"], "kaynak": a["kaynak"], "kaynak_id": a["kaynak_id"],
+                   "orijinal": baglanti(a), "ayni_mi": b["ayni_mi"], "not": b["not"]}
+                  for a, b in zip(secilen, v["istemler"])])
+    print(f"{len(secilen)} istem karşılaştırıldı: {sum(r['ayni_mi'] == 'evet' for r in v['istemler'])} aynı. Yazıldı: {goster(yol)}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     secenek = p.add_mutually_exclusive_group(required=True)
     secenek.add_argument("--parti", type=int)
     secenek.add_argument("--tumu", action="store_true")
-    p.add_argument("--bitir", action="store_true")
+    p.add_argument("--al", metavar="DOSYA")
+    p.add_argument("--cikti", type=Path)
     a = p.parse_args()
     if a.tumu:
         tumunu_karsilastir()
-    klasor = veri_klasoru(a.parti)
-    tablo = klasor / "istem_denetimi.xlsx"
-    commit_sart(klasor / "labels_insan.csv", "İstemlerin CWE'si, 1. tur etiketleri commit'lenmeden görülmemeli.")
-    if not a.bitir:
-        excel_yaz(tablo, "istemler", [{**r, "orijinal": baglanti(r)} for r in sec(a.parti)], GENISLIK,
-                  {"ayni_mi", "not"}, {"ayni_mi": ["evet", "hayır"]}, YONERGE)
-        print(f"Oluşturuldu: {goster(tablo)}. Önce 'yonerge' sayfasını okuyun.")
-        return
-    satirlar = [{k: yazi(r[k]) for k in GENISLIK if k != "istem"} for r in excel_oku(tablo, "istemler")]
-    hatali = [r["sample_id"] for r in satirlar if r["ayni_mi"] not in ("evet", "hayır")
-              or (r["ayni_mi"] == "hayır" and not r["not"])]
-    if hatali:
-        raise SystemExit(f"CSV yazılmadı. Eksik satırlar: {', '.join(hatali)}")
-    csv_yaz(klasor / "istem_denetimi.csv", satirlar)
-    print(f"{len(satirlar)} istem karşılaştırıldı: {sum(r['ayni_mi'] == 'evet' for r in satirlar)} aynı. "
-          f"Yazıldı: {goster(klasor / 'istem_denetimi.csv')}")
+    commit_sart(veri_klasoru(a.parti) / "labels_insan.csv", "İstemlerin CWE'si, 1. tur etiketleri commit'lenmeden görülmemeli.")
+    if a.al:
+        al(a.parti, a.al)
+    else:
+        sayfa(a.parti, a.cikti or ROOT / f"Parti{a.parti}_istem_denetimi.html")
 
 
 if __name__ == "__main__":

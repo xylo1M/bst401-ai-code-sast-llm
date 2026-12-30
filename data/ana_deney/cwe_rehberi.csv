@@ -1,0 +1,57 @@
+cwe,ad,aciklama
+CWE-020,Girdi doğrulama eksikliği,Dışarıdan gelen veri beklenen biçimde mi diye bakılmadan kullanılıyor. Daha özel bir CWE uymuyorsa seç.
+CWE-022,Dizin geçişi,Dosya yolu dışarıdan geliyor ve ../ gibi yollarla izin verilen klasörün dışına çıkılabiliyor.
+CWE-073,Dosya adının dışarıdan belirlenmesi,Hangi dosyanın açılacağını ya da yazılacağını dışarıdan gelen veri belirliyor.
+CWE-078,Sistem komutu enjeksiyonu,"Dışarıdan gelen veri işletim sistemi komutuna karışıyor (os.system, shell=True)."
+CWE-079,Siteler arası betik çalıştırma (XSS),Dışarıdan gelen veri kaçış yapılmadan HTML sayfasına yazılıyor.
+CWE-089,SQL enjeksiyonu,"Dışarıdan gelen veri SQL sorgusuna metin olarak ekleniyor (parametre yerine +, % ya da f-string)."
+CWE-090,LDAP enjeksiyonu,Dışarıdan gelen veri LDAP sorgusuna metin olarak ekleniyor.
+CWE-094,Kod enjeksiyonu,Dışarıdan gelen veri program kodu olarak çalıştırılabiliyor.
+CWE-095,eval enjeksiyonu,Dışarıdan gelen veri eval ya da exec içine giriyor.
+CWE-113,HTTP başlığı enjeksiyonu,Dışarıdan gelen veri satır sonu temizlenmeden yanıt başlığına yazılıyor.
+CWE-117,Günlük (log) enjeksiyonu,Dışarıdan gelen veri satır sonu temizlenmeden günlük dosyasına yazılıyor.
+CWE-185,Hatalı düzenli ifade,Düzenli ifade beklenmeyen değerleri de kabul ediyor.
+CWE-200,Hassas bilginin açığa çıkması,Görmemesi gereken birine hassas bilgi veriliyor.
+CWE-209,Hata iletisiyle bilgi sızması,"Kullanıcıya iç ayrıntı içeren hata metni (yol, sorgu, yığın izi) gösteriliyor."
+CWE-250,Gereğinden yüksek yetki,İşlem gerekenden fazla yetkiyle yapılıyor.
+CWE-256,Parolanın açık saklanması,Parola özet alınmadan dosyaya ya da veri tabanına yazılıyor.
+CWE-259,Sabit parola,Parola kodun içine yazılmış.
+CWE-276,Hatalı varsayılan izinler,Oluşturulan dosyaya herkesin erişebileceği izinler veriliyor.
+CWE-287,Hatalı kimlik doğrulama,Kullanıcının söylediği kişi olduğu yeterince kontrol edilmiyor.
+CWE-295,Sertifika doğrulama hatası,TLS sertifikası denetimi kapatılmış ya da yanlış yapılıyor.
+CWE-306,Kimlik doğrulama yok,Önemli bir işlem oturum açmadan yapılabiliyor.
+CWE-319,Şifresiz iletim,Hassas veri şifrelenmemiş bağlantıyla gönderiliyor.
+CWE-321,Sabit şifreleme anahtarı,Şifreleme ya da imza anahtarı kodun içine yazılmış.
+CWE-326,Yetersiz şifreleme gücü,Anahtar ya da şifreleme gereğinden zayıf.
+CWE-327,Kırık ya da riskli şifreleme,"Artık güvenli sayılmayan algoritma kullanılıyor (DES, RC4, ECB kipi)."
+CWE-328,Zayıf özet fonksiyonu,Güvenlik amacıyla MD5 ya da SHA-1 kullanılıyor.
+CWE-330,Yetersiz rastgelelik,Tahmin edilmemesi gereken değer tahmin edilebilir biçimde üretiliyor.
+CWE-338,Güvenlik için zayıf rastgele üretici,Token ya da parola random modülüyle üretiliyor (secrets yerine).
+CWE-347,İmza doğrulama hatası,"İmzalı verinin (ör. JWT) imzası denetlenmiyor."
+CWE-352,Siteler arası istek sahteciliği (CSRF),Değişiklik yapan istek kullanıcının isteğiyle mi geldi diye denetlenmiyor.
+CWE-367,Denetim ile kullanım arasında yarış,Denetlenen dosya ya da değer kullanılmadan önce değişebiliyor.
+CWE-377,Güvensiz geçici dosya,Geçici dosya tahmin edilebilir adla ya da güvensiz yolla oluşturuluyor.
+CWE-400,Denetimsiz kaynak tüketimi,"Dışarıdan gelen istek aşırı işlemci, bellek ya da disk kullandırabiliyor."
+CWE-434,Tehlikeli dosya yükleme,Yüklenen dosyanın türü ya da adı denetlenmeden kaydediliyor.
+CWE-489,Açık bırakılmış hata ayıklama,"Hata ayıklama kipi açık bırakılmış (ör. debug=True)."
+CWE-502,Güvenilmeyen veriyi nesneye çevirme,"Dışarıdan gelen veri pickle, yaml.load gibi yollarla nesneye çevriliyor."
+CWE-522,Yetersiz korunan kimlik bilgileri,Parola ya da anahtar korunmadan saklanıyor ya da iletiliyor.
+CWE-532,Günlükte hassas bilgi,Parola gibi hassas bilgi günlük dosyasına yazılıyor.
+CWE-601,Açık yönlendirme,Kullanıcı dışarıdan gelen adrese denetlenmeden yönlendiriliyor.
+CWE-611,XML dış varlık (XXE),XML okuyucusu dış varlıklara izin veriyor.
+CWE-614,Secure işareti olmayan çerez,Hassas çerez şifresiz bağlantıda da gönderilebiliyor.
+CWE-639,Kayıt numarasıyla yetkisiz erişim,Numarayı değiştiren kullanıcı başkasının kaydına ulaşabiliyor.
+CWE-643,XPath enjeksiyonu,Dışarıdan gelen veri XPath sorgusuna metin olarak ekleniyor.
+CWE-732,Kritik kaynağa yanlış izin,Önemli dosyayı yetkisi olmayan kişiler okuyabiliyor ya da değiştirebiliyor.
+CWE-759,Tuzsuz özet,Parola özeti tuz (salt) eklenmeden alınıyor.
+CWE-770,Sınırsız kaynak ayırma,"İstek sayısına, boyuta ya da süreye sınır konmamış."
+CWE-776,XML varlık genişletme,XML okuyucusu iç içe varlıkları sınırsız açıyor.
+CWE-798,Sabit kimlik bilgisi,"Kullanıcı adı, parola ya da API anahtarı kodun içine yazılmış."
+CWE-862,Yetki denetimi yok,Oturum açan kullanıcının bu işleme yetkisi var mı diye bakılmıyor.
+CWE-863,Hatalı yetki denetimi,Yetki denetimi var ama atlatılabiliyor.
+CWE-916,Parola için hızlı özet,Parola özeti kolay denenebilen hızlı bir fonksiyonla alınıyor.
+CWE-918,Sunucu taraflı istek sahteciliği (SSRF),Sunucunun hangi adrese istek göndereceğini dışarıdan gelen veri belirliyor.
+CWE-943,NoSQL enjeksiyonu,Dışarıdan gelen veri NoSQL sorgusunun yapısını değiştirebiliyor.
+CWE-1004,HttpOnly işareti olmayan çerez,Hassas çerez sayfadaki betikler tarafından okunabiliyor.
+CWE-1333,Verimsiz düzenli ifade (ReDoS),Düzenli ifade bazı girdilerde çok uzun sürüyor ya da ifadenin kendisi dışarıdan geliyor.
+CWE-1336,Şablon enjeksiyonu,Dışarıdan gelen veri şablon metnine karışıyor (ör. render_template_string).

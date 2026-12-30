@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etiketleme sayfası</title>
+<style>
+:root{--zemin:#f4f6f5;--kart:#fff;--yazi:#17211d;--soluk:#5c6a64;--cizgi:#d5ddd9;--kod:#fbfcfb;--vurgu:#0f6b4f;--vurgu-y:#fff;--secili:#dff0e8;--uyari:#8a4b00;--uyari-z:#fff3dd;--yorum:#5f6f68;--metin:#8a3b12;--anahtar:#1d4f91}
+@media (prefers-color-scheme:dark){:root{--zemin:#121815;--kart:#1a221e;--yazi:#e5ece8;--soluk:#9aaaa2;--cizgi:#33403a;--kod:#161d1a;--vurgu:#63c9a2;--vurgu-y:#0c1a14;--secili:#21453a;--uyari:#ffd08a;--uyari-z:#3a2b10;--yorum:#8fa098;--metin:#e6a27c;--anahtar:#8fb8ee}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--cizgi);background:var(--kart);border-radius:8px;padding:9px 16px}
+button:hover{border-color:var(--vurgu)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.ana{background:var(--vurgu);color:var(--vurgu-y);border-color:var(--vurgu);font-weight:600}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:2;background:var(--kart);border-bottom:1px solid var(--cizgi);padding:10px 20px}
+.ust{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:1500px;margin:auto}
+.ust b{font-size:18px}.ust .bos{flex:1}
+.serit{display:flex;flex-wrap:wrap;gap:4px;max-width:1500px;margin:8px auto 0}
+.serit button{padding:2px 0;width:38px;font-size:13px;border-radius:6px;font-variant-numeric:tabular-nums}
+.serit .bitti{background:var(--secili);border-color:var(--vurgu)}
+.serit .acik{outline:2px solid var(--yazi);outline-offset:1px}
+main{max-width:1500px;margin:auto;padding:20px}
+.dar{max-width:760px;margin:auto;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:24px 28px}
+.dar h1{font-size:24px;margin:0 0 12px;line-height:1.25}.dar li{margin:6px 0}
+.iki{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:20px;align-items:start}
+@media (max-width:980px){.iki{grid-template-columns:minmax(0,1fr)}}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px}
+.kodbas{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--cizgi)}
+.kodbas h2{margin:0;font-size:18px}.kodbas span{color:var(--soluk);font-size:14px;align-self:center}
+.kod{font:15px/1.6 Consolas,ui-monospace,monospace;background:var(--kod);border-radius:0 0 12px 12px;padding:8px 0;overflow-x:auto}
+.kod div{display:grid;grid-template-columns:52px minmax(0,1fr)}
+.kod button{all:unset;cursor:pointer;text-align:right;padding-right:12px;color:var(--soluk);user-select:none}
+.kod button:hover{color:var(--yazi);text-decoration:underline}
+.kod button:focus-visible{outline:2px solid var(--vurgu)}
+.kod code{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:14px}
+.kod .secili{background:var(--secili)}
+.y{color:var(--yorum);font-style:italic}.m{color:var(--metin)}.a{color:var(--anahtar)}
+form{padding:16px 18px}
+fieldset{border:0;padding:0;margin:0 0 16px}legend,.et{display:block;font-weight:600;margin-bottom:6px;padding:0}
+.uc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.uc input{position:absolute;opacity:0}
+.uc label{border:1px solid var(--cizgi);border-radius:8px;padding:10px 6px;text-align:center;cursor:pointer}
+.uc label:hover{border-color:var(--vurgu)}
+.uc label:has(:checked){background:var(--vurgu);color:var(--vurgu-y);border-color:var(--vurgu);font-weight:600}
+.uc label:has(:focus-visible){outline:3px solid var(--vurgu);outline-offset:2px}
+.yan{color:var(--soluk);font-size:14px;margin:4px 0 0}
+input[type=text],textarea{width:100%;border:1px solid var(--cizgi);background:var(--kod);border-radius:8px;padding:9px 11px}
+textarea{min-height:104px;resize:vertical}
+.alan{margin-bottom:16px}
+.liste{max-height:210px;overflow:auto;border:1px solid var(--cizgi);border-radius:8px;margin-top:6px}
+.liste button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--cizgi);border-radius:0;padding:7px 11px;font-size:14px;line-height:1.4;background:none}
+.liste button:hover{background:var(--secili)}.liste small{display:block;color:var(--soluk);font-size:13px}
+.hata{background:var(--uyari-z);color:var(--uyari);border-radius:8px;padding:9px 12px;margin:0 0 12px}
+details{margin-top:16px;padding:12px 18px}summary{cursor:pointer;font-weight:600}
+.perde{position:fixed;inset:0;background:var(--zemin);display:grid;place-items:center;z-index:5;text-align:center}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--cizgi);vertical-align:top}
+.alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+</style></head><body>
+<header id="bas" hidden><div class="ust"><b id="baslik"></b><span id="ilerleme"></span><span class="bos"></span>
+<button id="mola" type="button">Mola ver</button><button id="yedek" type="button">Ara yedek indir</button></div><nav class="serit" id="serit" aria-label="Kodlar"></nav></header>
+<main id="ekran"></main>
+<div class="perde" id="perde" hidden><div><h1>Mola</h1><p>Süre durdu. Hazır olunca devam et.</p><button class="ana" id="devam" type="button">Devam et</button></div></div>
+<script>
+const V=/*VERI*/null;
+const $=s=>document.querySelector(s), E=document.createElement.bind(document), IDS=Object.keys(V.kodlar), KEY="etiket-parti"+V.parti+"-"+V.ozet.slice(0,8);
+let D={kayit:{},aktif:null,mola:null,ek:"",basladi:false}, tutuyor=true;
+try{const x=localStorage.getItem(KEY);if(x)D=JSON.parse(x);localStorage.setItem(KEY,JSON.stringify(D))}catch(e){tutuyor=false}
+const yaz=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){tutuyor=false}};
+const kay=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const R=id=>D.kayit[id]||(D.kayit[id]={acik:"",cwe:"",satir:"",gerekce:"",bas:0,bit:0,son:0,mola:0,tamam:false});
+const biten=()=>IDS.filter(i=>D.kayit[i]&&D.kayit[i].tamam).length;
+/* Süre: kod açıkken işler. Sayfa kapanınca, başka koda geçince ya da 2 dakikadan uzun kesintide geçen zaman molaya yazılır. */
+function tik(){const r=D.aktif&&D.kayit[D.aktif];if(!r||r.tamam||D.mola||!r.bas)return;const n=Date.now();if(n-r.son>120000)r.mola+=n-r.son;r.son=n;yaz()}
+setInterval(tik,10000);addEventListener("pagehide",tik);
+function birak(){tik();D.aktif=null}
+function ac(id){birak();D.aktif=id;const r=R(id),n=Date.now();if(!r.tamam){if(!r.bas)r.bas=n;else r.mola+=n-r.son;r.son=n}yaz();ciz();scrollTo(0,0)}
+function serit(){$("#bas").hidden=!D.basladi;$("#baslik").textContent="Parti "+V.parti+" etiketleme";$("#ilerleme").textContent=biten()+" / "+IDS.length+" kod bitti";
+ const s=$("#serit");s.replaceChildren(...IDS.map(id=>{const b=E("button");b.type="button";b.textContent=id.slice(1);b.title=id;const r=D.kayit[id];b.className=(r&&r.tamam?"bitti ":"")+(D.aktif===id?"acik":"");b.setAttribute("aria-label",id+(r&&r.tamam?", bitti":""));b.onclick=()=>ac(id);return b}))}
+const aralik=s=>{const m=/^(\d+)(?:\s*-\s*(\d+))?$/.exec((s||"").trim());return m?[+m[1],+(m[2]||m[1])]:null};
+const kodHtml=satirlar=>satirlar.map((h,i)=>`<div data-n="${i+1}"><button type="button" aria-label="Satır ${i+1} seç">${i+1}</button><code>${h||" "}</code></div>`).join("");
+function giris(){D.aktif=null;$("#ekran").innerHTML=`<div class="dar"><h1>Parti ${V.parti}: ${IDS.length} kodu etiketle</h1>
+${tutuyor?"":'<p class="hata">Bu pencerede yazdıkların saklanamıyor. Dosyayı bilgisayarına indir ve Chrome, Edge ya da Opera ile aç.</p>'}
+<ul><li>Kodları tek tek göreceksin. Her birinde <b>var</b>, <b>yok</b> ya da <b>belirsiz</b> de ve nedenini bir iki cümleyle yaz.</li>
+<li>Yapay zekâya sorma. Bitene kadar <b>results</b> klasörünü ve GitHub'daki depoyu açma.</li>
+<li>Saatleri sayfa kendisi tutar. Ara vereceksen "Mola ver"e bas. Sayfayı kapatırsan kaldığın yerden sürer.</li>
+<li>Bu sayfada araç uyarısı, ipucu ya da öneri yoktur. CWE listesi her kod için aynıdır.</li></ul>
+<div class="alt"><button class="ana" id="b" type="button">Başla</button></div></div>`;
+ $("#b").onclick=()=>{D.basladi=true;ac(IDS[0])}}
+const SORU={"":["Gerekçe","Önce kararını seç."],var:["Hangi veri, hangi işleme nasıl ulaşıyor?","Birden çok açık varsa en önemlisini seç, diğerlerini burada yaz."],yok:["Neden açık yok diyorsun?","Neye baktığını ve neyin koruduğunu yaz."],belirsiz:["Karar için hangi bilgi eksik?","Kodda neyi görebilseydin karar verirdin?"]};
+function kod(id){const r=R(id),k=r.tamam;$("#ekran").innerHTML=`<div class="iki"><section class="kart"><div class="kodbas"><h2>${id}</h2><span>${V.kodlar[id].length} satır</span></div><div class="kod" id="kod">${kodHtml(V.kodlar[id])}</div></section>
+<aside class="kart"><form id="f" autocomplete="off"><p class="hata" id="hata" role="alert" hidden></p>
+<fieldset ${k?"disabled":""}><legend>Bu kodda güvenlik açığı var mı?</legend><div class="uc">${["var","yok","belirsiz"].map(x=>`<label><input type="radio" name="acik" value="${x}" ${r.acik===x?"checked":""}>${x[0].toUpperCase()+x.slice(1)}</label>`).join("")}</div></fieldset>
+<fieldset ${k?"disabled":""}><div id="varsa"><div class="alan"><label class="et" for="cwe">Hangi tür açık? (CWE)</label><input type="text" id="cwe" placeholder="Numara yaz ya da kelimeyle ara" value="${kay(r.cwe)}"><div class="liste" id="liste"></div></div>
+<div class="alan"><label class="et" for="satir">Hangi satırda?</label><input type="text" id="satir" placeholder="14 ya da 14-16" value="${kay(r.satir)}"><p class="yan">Koddaki satır numarasına tıklayabilirsin. Aralık için ikinci bir satıra da tıkla.</p></div></div>
+<div class="alan"><label class="et" for="ger" id="gb"></label><textarea id="ger">${kay(r.gerekce)}</textarea><p class="yan" id="gy"></p></div></fieldset>
+${k?'<button type="button" id="duzelt">Düzelt</button> <button class="ana" type="button" id="sonraki">Sıradaki</button>':'<button class="ana" type="submit">Kaydet ve sıradakine geç</button>'}</form></aside></div>
+<details class="kart"><summary>Koda nasıl bakmalıyım? (her kod için aynı)</summary><ol>${V.rehber.map(x=>`<li>${kay(x)}</li>`).join("")}</ol></details>`;
+ const f=$("#f"),al=()=>{const c=f.querySelector("[name=acik]:checked");r.acik=c?c.value:"";r.cwe=$("#cwe").value.trim();r.satir=$("#satir").value.trim();r.gerekce=$("#ger").value;};
+ const boya=()=>{const a=r.acik==="var"&&aralik($("#satir").value);document.querySelectorAll("#kod div").forEach(d=>{const n=+d.dataset.n;d.className=a&&n>=a[0]&&n<=a[1]?"secili":""})};
+ const goster=()=>{$("#varsa").hidden=r.acik!=="var";$("#gb").textContent=SORU[r.acik][0];$("#gy").textContent=SORU[r.acik][1];boya()};
+ const listele=()=>{const q=$("#cwe").value.trim().toLocaleLowerCase("tr"),s=/^(cwe-?)?\d+$/.test(q)?q.replace(/\D/g,"").replace(/^0+/,""):null;
+  const u=V.cwe.filter(c=>s!==null?c[0].replace(/\D/g,"").replace(/^0+/,"").startsWith(s):(c.join(" ").toLocaleLowerCase("tr")).includes(q));
+  $("#liste").replaceChildren(...u.map(c=>{const b=E("button");b.type="button";b.innerHTML=`<b>${c[0]}</b> ${kay(c[1])}<small>${kay(c[2])}</small>`;b.onclick=()=>{$("#cwe").value=c[0];al();yaz();listele()};return b}));$("#liste").hidden=!u.length};
+ goster();listele();
+ if(k){$("#duzelt").onclick=()=>{const n=Date.now();r.mola+=n-r.bit;r.bit=0;r.son=n;r.tamam=false;yaz();ciz()};$("#sonraki").onclick=sirada;f.onsubmit=e=>e.preventDefault();return}
+ f.oninput=e=>{al();yaz();$("#hata").hidden=true;if(e.target.name==="acik")goster();if(e.target.id==="cwe")listele();if(e.target.id==="satir")boya()};
+ $("#kod").onclick=e=>{const b=e.target.closest("button");if(!b||r.acik!=="var")return;const n=+b.textContent,a=aralik($("#satir").value);$("#satir").value=a&&a[0]===a[1]&&n!==a[0]?Math.min(n,a[0])+"-"+Math.max(n,a[0]):String(n);al();yaz();boya()};
+ f.onsubmit=e=>{e.preventDefault();al();const h=[],m=/^(?:cwe-?)?\s*(\d+)$/i.exec(r.cwe),a=aralik(r.satir);
+  if(!r.acik)h.push("Var, yok ya da belirsiz seç.");
+  if(r.acik==="var"&&!m)h.push("Açığın CWE numarasını seç.");
+  if(r.acik==="var"&&(!a||a[0]<1||a[1]>V.kodlar[id].length||a[0]>a[1]))h.push("Açığın satırını yaz (ör. 14 ya da 14-16).");
+  if(r.gerekce.trim().length<10)h.push("Nedenini bir iki cümleyle yaz.");
+  const p=$("#hata");p.hidden=!h.length;p.textContent=h.join(" ");if(h.length){p.scrollIntoView({block:"nearest"});return}
+  if(r.acik==="var")r.cwe="CWE-"+String(+m[1]).padStart(3,"0");else{r.cwe="";r.satir=""}
+  r.gerekce=r.gerekce.trim();tik();r.bit=Date.now();r.tamam=true;yaz();sirada()}}
+function sirada(){const i=IDS.indexOf(D.aktif),s=[...IDS.slice(i+1),...IDS.slice(0,i+1)].find(x=>!(D.kayit[x]&&D.kayit[x].tamam));if(s)ac(s);else{birak();D.son=true;yaz();ciz();scrollTo(0,0)}}
+const iki=n=>String(n).padStart(2,"0"),saat=t=>{const d=new Date(t);return `${iki(d.getDate())}.${iki(d.getMonth()+1)}.${d.getFullYear()} ${iki(d.getHours())}:${iki(d.getMinutes())}`};
+function indir(tam){tik();const v={tur:"etiketler",parti:V.parti,ozet:V.ozet,tamam:tam,indirildi:saat(Date.now()),etiketler:IDS.filter(i=>D.kayit[i]&&D.kayit[i].tamam).map(i=>{const r=D.kayit[i];return{sample_id:i,acik:r.acik,cwe:r.cwe,satir:r.satir,gerekce:r.gerekce,baslangic:saat(r.bas),bitis:saat(r.bit),mola_dk:Math.floor(r.mola/60000)}}),ek:D.ek.trim()};
+ const a=E("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(v,null,1)],{type:"application/json"}));a.download=`parti${V.parti}_etiketler${tam?"":"_ara"}.json`;document.body.append(a);a.click();a.remove()}
+function son(){const s=k=>IDS.filter(i=>D.kayit[i].acik===k).length;$("#ekran").innerHTML=`<div class="dar"><h1>${IDS.length} kodun hepsi bitti</h1><p>Var: ${s("var")}, yok: ${s("yok")}, belirsiz: ${s("belirsiz")}. Birine yeniden bakmak istersen yukarıdan numarasına bas.</p>
+${V.ek?`<h2>Son bir soru: ön deneydeki ${kay(V.ek.id)}</h2><p>Bu örneğe "belirsiz" demiştin ve nedenini şöyle yazmıştın: “${kay(V.ek.eski)}” Hoca bunu, koda bağlı ve hangi bilginin eksik olduğunu söyleyen tam bir cümleyle yeniden yazmanı istiyor. Kararın değişmiyor.</p><div class="kart"><div class="kod">${kodHtml(V.ek.kod)}</div></div><div class="alan"><br><label class="et" for="ek">Hangi bilgi eksik olduğu için karar veremedin?</label><textarea id="ek">${kay(D.ek)}</textarea><p class="yan">Bunu da kendin yaz, yapay zekâya sorma.</p></div>`:""}
+<p class="hata" id="h" role="alert" hidden></p><div class="alt"><button class="ana" id="i" type="button">Bitir ve dosyayı indir</button></div><div id="sonra" hidden><p><b>İndi.</b> Şimdi HAFTA8_ISLERIM.bat dosyasına çift tıkla; etiketlerini bulup kaydeder. Olmazsa inen parti${V.parti}_etiketler.json dosyasını Claude konuşmasına ekle.</p></div></div>`;
+ const ek=$("#ek");if(ek)ek.oninput=()=>{D.ek=ek.value;yaz()};
+ $("#i").onclick=()=>{const h=$("#h");if(ek&&D.ek.trim().length<20&&!h.dataset.g){h.dataset.g=1;h.hidden=false;h.textContent="Son sorunun cevabı boş ya da çok kısa. Yazıp yeniden bas; sonra yazacaksan düğmeye bir kez daha bas.";return}h.hidden=true;indir(true);$("#sonra").hidden=false}}
+function ciz(){serit();$("#perde").hidden=!D.mola;if(!D.basladi)giris();else if(D.aktif)kod(D.aktif);else if(biten()===IDS.length)son();else ac(IDS.find(i=>!(D.kayit[i]&&D.kayit[i].tamam)))}
+$("#mola").onclick=()=>{tik();D.mola=Date.now();yaz();$("#perde").hidden=false;$("#devam").focus()};
+$("#devam").onclick=()=>{const r=D.aktif&&D.kayit[D.aktif],n=Date.now();if(r&&!r.tamam&&r.bas){r.mola+=n-D.mola;r.son=n}D.mola=null;yaz();$("#perde").hidden=true};
+$("#yedek").onclick=()=>indir(false);
+if(D.aktif&&!D.mola)ac(D.aktif);else ciz();
+</script></body></html>

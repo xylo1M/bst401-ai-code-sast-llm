@@ -4,3 +4,5 @@ __pycache__/
 .env
 results/yeniden/
 kurallar/
+Parti*_etiketleme.html
+Parti*_istem_denetimi.html
